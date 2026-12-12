@@ -4,18 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hub de Gestão RP • Hospital de Mesa</title>
-
-  <!-- Prévia de imagem (Discord / Open Graph / Twitter) -->
-  <meta name="description" content="Hub de Gestão RP • Hospital de Mesa — Aliança Médica • One State RP" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Hub de Gestão RP • Hospital de Mesa" />
-  <meta property="og:description" content="Aliança Médica • One State RP" />
-  <meta property="og:image" content="https://toolsina.com/i/cmxfc0gcf0fxrpfw1e39rwn8s.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Hub de Gestão RP • Hospital de Mesa" />
-  <meta name="twitter:description" content="Aliança Médica • One State RP" />
-  <meta name="twitter:image" content="https://toolsina.com/i/cmxfc0gcf0fxrpfw1e39rwn8s.png" />
-
   <style>
     :root {
       --bg: #080c14;
@@ -515,6 +503,12 @@
       font-size: 13px;
     }
 
+    input[type="file"] {
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
     textarea {
       min-height: 78px;
       resize: vertical;
@@ -556,6 +550,12 @@
       background: rgba(56, 189, 248, 0.18);
       border: 1px solid rgba(56, 189, 248, 0.55);
       color: #bae6fd;
+    }
+
+    .btn.discord-btn {
+      background: rgba(88, 101, 242, 0.24);
+      border: 1px solid rgba(114, 137, 218, 0.7);
+      color: #e0e7ff;
     }
 
     .btn.play-btn {
@@ -603,6 +603,52 @@
 
     .restante-campos.unlocked {
       display: block;
+    }
+
+    /* UPLOAD & PREVIEW DE FOTOS (HC E RG) */
+    .docs-upload-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .doc-upload-card {
+      background: var(--surface-2);
+      border: 1.5px dashed rgba(245, 158, 11, 0.5);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .doc-upload-card.loaded {
+      border-style: solid;
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+
+    .doc-preview-img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      display: none;
+      cursor: pointer;
+    }
+
+    .doc-preview-img.visible {
+      display: block;
+    }
+
+    .doc-status-line {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 5px;
+      color: var(--muted);
+    }
+
+    .doc-status-line.ok {
+      color: #86efac;
     }
 
     /* SEÇÃO SIST HP MACROS */
@@ -1319,7 +1365,7 @@
       position: fixed;
       inset: 0;
       z-index: 250;
-      background: rgba(5, 8, 14, 0.82);
+      background: rgba(5, 8, 14, 0.86);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -1331,12 +1377,16 @@
 
     .modal-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 400px;
       background: var(--surface);
       border: 1.5px solid var(--gold);
       border-radius: 18px;
       padding: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card.foto-modal-card {
+      max-width: 560px;
     }
 
     .modal-card h4 {
@@ -1350,6 +1400,16 @@
     }
 
     .modal-card p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+    .foto-modal-img {
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      background: #080c14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+    }
 
     .balao-lista { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
 
@@ -1444,7 +1504,7 @@
     }
 
     @media (min-width: 768px) {
-      .tipos-stack, .scope-cols, .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .tipos-stack, .scope-cols, .form-grid, .docs-upload-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -1452,19 +1512,32 @@
 
   <div id="toast" class="toast">Copiado!</div>
 
-  <!-- MODAL DE SENHA DA COROA -->
+  <!-- MODAL DE PIN ÚNICO DE GESTÃO (HPgest012) -->
   <div id="crownModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="crownModalTitle">
     <div class="modal-card">
-      <h4 id="crownModalTitle"><span>👑</span> Acesso de Gestão</h4>
-      <p>Digite a senha para liberar aprovação de ingresso, férias, desligamento, função, aval e criação de macros.</p>
+      <h4 id="crownModalTitle"><span>👑</span> PIN de Gestão</h4>
+      <p>Informe o PIN único de login para liberar aprovação de ingresso, conferência de HC/RG, férias, desligamento, planilha e macros.</p>
       <form onsubmit="handleCrownPasswordSubmit(event)">
-        <input type="password" id="crownPasswordInput" placeholder="Senha de gestão" autocomplete="current-password" required />
+        <input type="password" id="crownPasswordInput" placeholder="Digite o PIN de login" autocomplete="current-password" required />
         <div id="crownModalErr" class="modal-err"></div>
         <div class="modal-btns">
           <button type="button" class="btn sec" style="flex:1;" onclick="closeCrownModal()">Cancelar</button>
           <button type="submit" class="btn gold" style="flex:1;">Entrar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE VISUALIZAÇÃO DE FOTO (HC OU RG) -->
+  <div id="fotoViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fotoViewerTitle" onclick="if(event.target===this) closeFotoViewer()">
+    <div class="modal-card foto-modal-card">
+      <h4 id="fotoViewerTitle"><span>🪪</span> Documento</h4>
+      <p id="fotoViewerSub"></p>
+      <img id="fotoViewerImg" class="foto-modal-img" alt="Documento anexado" />
+      <div class="modal-btns">
+        <a id="fotoViewerDownload" class="btn blue" style="flex:1;" download="documento.jpg">⬇️ Baixar Foto</a>
+        <button type="button" class="btn sec" style="flex:1;" onclick="closeFotoViewer()">Fechar</button>
+      </div>
     </div>
   </div>
 
@@ -1510,7 +1583,7 @@
         </div>
 
         <div class="balao-item">
-          <span class="balao-item-label">3. Enviar como Solicitação</span>
+          <span class="balao-item-label">3. Enviar com Fotos HC + RG</span>
           <button type="button" class="btn gold sm" onclick="confirmarEnvioSolicitacao()">Enviar</button>
         </div>
       </div>
@@ -1530,7 +1603,7 @@
     </div>
     <div class="top-right-chips">
       <div class="count-chip">Efetivo: <span id="topTotal">0</span></div>
-      <button type="button" id="crownActionBtn" class="crown-btn" onclick="onCrownClick()" title="Acesso de gestão por senha" aria-label="Acesso de gestão por senha">👑</button>
+      <button type="button" id="crownActionBtn" class="crown-btn" onclick="onCrownClick()" title="Login de gestão por PIN" aria-label="Login de gestão por PIN">👑</button>
     </div>
   </header>
 
@@ -1797,7 +1870,7 @@
 
           <div class="assessoria-note">
             <span><strong>+ HOSPITAL DE MESA</strong> • Respeito, segurança e bem-estar</span>
-            <span>Assessora da Direção: <strong>+ Larissa</strong></span>
+            <span> <strong></strong></span>
           </div>
         </div>
       </article>
@@ -1863,7 +1936,7 @@
     <section id="sec-ingresso" class="section-view">
       <div class="section-heading">
         <h2>Solicitação de Ingresso</h2>
-        <p>Responda às verificações iniciais para liberar o cadastro ou avalie pendências no modo gestão.</p>
+        <p>Envie as 2 fotos obrigatórias (HC e RG) e responda às verificações iniciais. Sem as 2 fotos o ingresso pode ser recusado.</p>
       </div>
 
       <div class="card comando-card admin-only" id="solicitacoesCard">
@@ -1877,7 +1950,7 @@
       <div class="card">
         <h3>
           <span>Cadastro de Solicitação</span>
-          <span class="tag">PREENCHER</span>
+          <span class="tag">OBRIGATÓRIO HC + RG</span>
         </h3>
 
         <form id="formSolicitacao" onsubmit="handleSolicSubmit(event)">
@@ -1918,6 +1991,28 @@
                 <select id="inTurno"></select>
               </div>
             </div>
+
+            <!-- 2 FOTOS OBRIGATÓRIAS: HC E RG -->
+            <div class="docs-upload-grid">
+              <div id="cardUploadHC" class="doc-upload-card">
+                <label for="inFotoHC">1. Foto do HC (Obrigatória) *</label>
+                <input type="file" id="inFotoHC" accept="image/*" onchange="processarUploadDoc(event, 'hc')" />
+                <div id="statusFotoHC" class="doc-status-line">Nenhuma foto do HC selecionada.</div>
+                <img id="previewFotoHC" class="doc-preview-img" alt="Prévia Foto HC" onclick="abrirFotoModal('Foto do HC', this.src)" />
+              </div>
+
+              <div id="cardUploadRG" class="doc-upload-card">
+                <label for="inFotoRG">2. Foto do RG (Obrigatória) *</label>
+                <input type="file" id="inFotoRG" accept="image/*" onchange="processarUploadDoc(event, 'rg')" />
+                <div id="statusFotoRG" class="doc-status-line">Nenhuma foto do RG selecionada.</div>
+                <img id="previewFotoRG" class="doc-preview-img" alt="Prévia Foto RG" onclick="abrirFotoModal('Foto do RG', this.src)" />
+              </div>
+            </div>
+
+            <div class="req-alert" style="margin-top:10px;">
+              ⚠️ Atenção: É obrigatório anexar as <strong>2 fotos (HC e RG)</strong>. Solicitações sem esses 2 documentos serão recusadas pelo comando.
+            </div>
+
             <button type="submit" class="btn" style="width:100%; margin-top:10px;">Finalizar Cadastro</button>
           </div>
         </form>
@@ -2053,7 +2148,7 @@
     <section id="sec-efetivo" class="section-view">
       <div class="section-heading">
         <h2>Efetivo & Escala</h2>
-        <p>ID aleatório de 4 algarismos, ▶ no card para editar com aval do comando, função na linha do nome e exportação PNG.</p>
+        <p>Fotos HC e RG vinculadas, cópia dos @ do Discord em lote, gerador de planilha Excel/CSV e exportação PNG.</p>
       </div>
 
       <!-- ESPAÇO DE LOGS E HISTÓRICO NA ÁREA DE GESTÃO -->
@@ -2174,6 +2269,8 @@
         <h3>
           <span>Lista do Efetivo</span>
           <div class="header-actions-group">
+            <button type="button" class="btn discord-btn sm" onclick="copiarTodosDiscords()" title="Copiar todos os @ do Discord do filtro atual">📋 Copiar @ DC</button>
+            <button type="button" class="btn green sm" onclick="gerarPlanilhaEfetivo()" title="Baixar planilha Excel/CSV do efetivo filtrado">📊 Gerar Planilha</button>
             <button type="button" class="btn blue sm" onclick="exportarFiltroPNG()">🖼️ Gerar PNG</button>
             <button type="button" class="btn gold sm admin-only" onclick="copiarTodosFiltrados()">📋 Copiar Filtrados</button>
           </div>
@@ -2293,7 +2390,7 @@
       <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
       <span>Ingresso</span>
     </button>
-    <a href="https://provahpfinal.vercel.app/" target="_blank" rel="noopener noreferrer" class="b-nav-btn">
+    <a href="https://provahpfinal.vercel.app" target="_blank" rel="noopener noreferrer" class="b-nav-btn">
       <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>Prova</span>
     </a>
@@ -2327,7 +2424,8 @@
       rowId: "hospital_de_mesa_main"
     };
 
-    const SENHA_GESTAO = "HPgest012";
+    /* PIN ÚNICO DE LOGIN DE GESTÃO */
+    const LOGIN_PIN_UNICO = "HPgest012";
     const POR_PAGINA = 15;
     const FUNCAO_PADRAO = "Médico";
     const FUNCAO_ALTO_COMANDO = "Alto Comando";
@@ -2500,10 +2598,10 @@
     const DISCORD_ICON_SVG = `<svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>`;
 
     const INICIAIS = [
-      { id: 1001, sigla: "ENF", nome: "Srr King", discord: "@srrking_cg", turno: "Noite", funcao: "Médico", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true },
-      { id: 1002, sigla: "MÉDICO-CHEFE", nome: "Dr. Shaun Murphy", discord: "@dr.shaun_murphy_os", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true },
-      { id: 1003, sigla: "MED SUB CHEFE", nome: "Dra. Nandinha", discord: "@nanda_th9", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true },
-      { id: 1004, sigla: "MED SUB CHEFE", nome: "Ramiro Patel", discord: "@ramiropatel", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true }
+      { id: 1001, sigla: "ENF", nome: "Srr King", discord: "@srrking_cg", turno: "Noite", funcao: "Médico", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true, fotoHC: "", fotoRG: "" },
+      { id: 1002, sigla: "MÉDICO-CHEFE", nome: "Dr. Shaun Murphy", discord: "@dr.shaun_murphy_os", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true, fotoHC: "", fotoRG: "" },
+      { id: 1003, sigla: "MED SUB CHEFE", nome: "Dra. Nandinha", discord: "@nanda_th9", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true, fotoHC: "", fotoRG: "" },
+      { id: 1004, sigla: "MED SUB CHEFE", nome: "Ramiro Patel", discord: "@ramiropatel", turno: "", funcao: "Alto Comando", avalAtualizacao: false, instrucaoTeorica: true, instrucaoPratica: true, fotoHC: "", fotoRG: "" }
     ];
 
     function isIdQuatroDigitos(n) {
@@ -2562,7 +2660,9 @@
           funcao: ehAltoComando ? FUNCAO_ALTO_COMANDO : normalizarFuncao(m.funcao, pat),
           avalAtualizacao: Boolean(m.avalAtualizacao),
           instrucaoTeorica: m.instrucaoTeorica === undefined ? false : Boolean(m.instrucaoTeorica),
-          instrucaoPratica: m.instrucaoPratica === undefined ? false : Boolean(m.instrucaoPratica)
+          instrucaoPratica: m.instrucaoPratica === undefined ? false : Boolean(m.instrucaoPratica),
+          fotoHC: typeof m.fotoHC === "string" ? m.fotoHC : "",
+          fotoRG: typeof m.fotoRG === "string" ? m.fotoRG : ""
         };
       });
     }
@@ -2645,6 +2745,7 @@
       });
     }
 
+    let fotosIngressoTemp = { hc: "", rg: "" };
     let rascunhoSolic = null;
     let expandidos = new Set();
     let editoresAbertos = new Set();
@@ -2758,6 +2859,164 @@
         syncAdminState();
       } catch (_) {
         // Mantém dados locais sem interromper o uso
+      }
+    }
+
+    /* ===================================================================== */
+    /* COMPRESSÃO E VISUALIZAÇÃO DAS 2 FOTOS (HC E RG)                       */
+    /* ===================================================================== */
+    function comprimirImagemDataURL(file, maxDim = 920, qualidade = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("Selecione um arquivo de imagem válido."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", qualidade));
+          };
+          img.onerror = () => reject(new Error("Falha ao processar a imagem."));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processarUploadDoc(event, tipo) {
+      const file = event.target.files && event.target.files[0];
+      const isHC = tipo === "hc";
+      const cardEl = document.getElementById(isHC ? "cardUploadHC" : "cardUploadRG");
+      const statusEl = document.getElementById(isHC ? "statusFotoHC" : "statusFotoRG");
+      const previewEl = document.getElementById(isHC ? "previewFotoHC" : "previewFotoRG");
+
+      if (!file) {
+        fotosIngressoTemp[tipo] = "";
+        cardEl?.classList.remove("loaded");
+        if (statusEl) {
+          statusEl.textContent = isHC ? "Nenhuma foto do HC selecionada." : "Nenhuma foto do RG selecionada.";
+          statusEl.classList.remove("ok");
+        }
+        if (previewEl) {
+          previewEl.src = "";
+          previewEl.classList.remove("visible");
+        }
+        return;
+      }
+
+      try {
+        if (statusEl) statusEl.textContent = "Processando imagem...";
+        const dataUrl = await comprimirImagemDataURL(file);
+        fotosIngressoTemp[tipo] = dataUrl;
+        cardEl?.classList.add("loaded");
+        if (statusEl) {
+          statusEl.textContent = `✓ Foto do ${isHC ? "HC" : "RG"} anexada (toque na imagem para ampliar)`;
+          statusEl.classList.add("ok");
+        }
+        if (previewEl) {
+          previewEl.src = dataUrl;
+          previewEl.classList.add("visible");
+        }
+      } catch (err) {
+        fotosIngressoTemp[tipo] = "";
+        showToast(err.message || "Erro ao carregar foto.");
+      }
+    }
+
+    function limparPreviewsDocumentosIngresso() {
+      fotosIngressoTemp = { hc: "", rg: "" };
+      ["HC", "RG"].forEach(sig => {
+        document.getElementById(`cardUpload${sig}`)?.classList.remove("loaded");
+        const st = document.getElementById(`statusFoto${sig}`);
+        if (st) {
+          st.textContent = `Nenhuma foto do ${sig} selecionada.`;
+          st.classList.remove("ok");
+        }
+        const pv = document.getElementById(`previewFoto${sig}`);
+        if (pv) {
+          pv.src = "";
+          pv.classList.remove("visible");
+        }
+      });
+    }
+
+    function abrirFotoModal(titulo, src, subtitulo = "") {
+      if (!src) {
+        showToast("Nenhuma foto anexada para este documento.");
+        return;
+      }
+      document.getElementById("fotoViewerTitle").innerHTML = `<span>🪪</span> ${titulo}`;
+      document.getElementById("fotoViewerSub").textContent = subtitulo || "Documento vinculado no cadastro do efetivo";
+      document.getElementById("fotoViewerImg").src = src;
+      const dl = document.getElementById("fotoViewerDownload");
+      dl.href = src;
+      dl.download = titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".jpg";
+      document.getElementById("fotoViewerModal").classList.add("open");
+    }
+
+    function closeFotoViewer() {
+      document.getElementById("fotoViewerModal").classList.remove("open");
+      document.getElementById("fotoViewerImg").src = "";
+    }
+
+    function abrirDocSolicitacao(solicId, tipo) {
+      const s = solicitacoes.find(item => item.id === solicId);
+      if (!s) return;
+      const src = tipo === "hc" ? s.fotoHC : s.fotoRG;
+      abrirFotoModal(
+        `${tipo === "hc" ? "Foto do HC" : "Foto do RG"} • ${s.nome}`,
+        src,
+        `Solicitação de Ingresso • ${normalizarAt(s.discord)}`
+      );
+    }
+
+    function abrirDocMembro(membroId, tipo) {
+      const m = membros.find(item => Number(item.id) === Number(membroId));
+      if (!m) return;
+      const src = tipo === "hc" ? m.fotoHC : m.fotoRG;
+      abrirFotoModal(
+        `${tipo === "hc" ? "Foto do HC" : "Foto do RG"} • ${m.nome}`,
+        src,
+        `ID #${m.id} • ${normalizarPatente(m.sigla)} • ${normalizarAt(m.discord)}`
+      );
+    }
+
+    async function atualizarFotoMembroInput(event, membroId, tipo) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const m = membros.find(item => Number(item.id) === Number(membroId));
+      if (!m) return;
+      if (!adminLiberado && !m.avalAtualizacao) {
+        showToast("Peça o aval ao comando para atualizar documentos.");
+        return;
+      }
+      try {
+        const dataUrl = await comprimirImagemDataURL(file);
+        if (tipo === "hc") m.fotoHC = dataUrl;
+        else m.fotoRG = dataUrl;
+        registrarLog(`${m.nome} atualizou a foto do ${tipo.toUpperCase()}`, m.id, "info-edit");
+        salvarMembros();
+        showToast(`Foto do ${tipo.toUpperCase()} de ${m.nome} atualizada!`);
+      } catch (err) {
+        showToast(err.message || "Erro ao atualizar foto.");
       }
     }
 
@@ -2880,7 +3139,7 @@
     function handleCriarMacro(e) {
       e.preventDefault();
       if (!adminLiberado) {
-        showToast("Ative o acesso administrativo (👑) para adicionar macros.");
+        showToast("Ative o PIN administrativo (👑) para adicionar macros.");
         return;
       }
 
@@ -3340,7 +3599,7 @@
       if (btn) {
         btn.classList.toggle("unlocked", adminLiberado);
         btn.innerHTML = adminLiberado ? "👑 Sair" : "👑";
-        btn.title = adminLiberado ? "Bloquear modo de gestão" : "Abrir senha de gestão";
+        btn.title = adminLiberado ? "Bloquear modo de gestão" : "Abrir PIN de gestão";
       }
       renderSolicitacoes();
       renderSolicitacoesFerias();
@@ -3373,13 +3632,13 @@
     function handleCrownPasswordSubmit(e) {
       e.preventDefault();
       const digitada = document.getElementById("crownPasswordInput").value;
-      if (digitada === SENHA_GESTAO) {
+      if (digitada === LOGIN_PIN_UNICO) {
         adminLiberado = true;
         closeCrownModal();
         syncAdminState();
-        showToast("Acesso de gestão liberado!");
+        showToast("Login PIN liberado!");
       } else {
-        document.getElementById("crownModalErr").textContent = "Senha incorreta.";
+        document.getElementById("crownModalErr").textContent = "PIN incorreto.";
       }
     }
 
@@ -3663,7 +3922,7 @@
       );
     }
 
-    /* INGRESSO: TEM HC? + IDADE >= 16 */
+    /* INGRESSO: TEM HC? + IDADE >= 16 + 2 FOTOS OBRIGATÓRIAS (HC E RG) */
     function avaliarRequisitosIngresso() {
       const temHC = document.getElementById("reqTemHC").value;
       const idadeRaw = document.getElementById("reqIdade").value;
@@ -3709,6 +3968,11 @@
         return;
       }
 
+      if (!fotosIngressoTemp.hc || !fotosIngressoTemp.rg) {
+        showToast("Anexe as 2 fotos obrigatórias (HC e RG) antes de finalizar.");
+        return;
+      }
+
       const nome = document.getElementById("inNome").value.trim();
       const discord = normalizarAt(document.getElementById("inDiscord").value);
       const temHC = document.getElementById("reqTemHC").value;
@@ -3724,6 +3988,8 @@
         funcao: isComandoAltoEscalao(patEscolhida) ? FUNCAO_ALTO_COMANDO : FUNCAO_PADRAO,
         temHC,
         idade,
+        fotoHC: fotosIngressoTemp.hc,
+        fotoRG: fotosIngressoTemp.rg,
         avalAtualizacao: false
       };
 
@@ -3734,7 +4000,7 @@
         : "";
 
       document.getElementById("balaoResumo").textContent =
-        `${rascunhoSolic.sigla} ${rascunhoSolic.nome} • ${rascunhoSolic.discord} • ${rascunhoSolic.turno} (${idade} anos)`;
+        `${rascunhoSolic.sigla} ${rascunhoSolic.nome} • ${rascunhoSolic.discord} • ${rascunhoSolic.turno} • HC + RG anexados`;
       document.getElementById("balaoTeorica").value = "Sim";
       document.getElementById("balaoPratica").value = "Sim";
       document.getElementById("solicBalaoModal").classList.add("open");
@@ -3754,10 +4020,11 @@
       });
       rascunhoSolic = null;
       document.getElementById("formSolicitacao").reset();
+      limparPreviewsDocumentosIngresso();
       avaliarRequisitosIngresso();
       closeSolicBalao();
       salvarSolicitacoes();
-      showToast("Solicitação de ingresso enviada!");
+      showToast("Solicitação com HC e RG enviada!");
     }
 
     function atualizarCampoSolicitacao(id, campo, valor) {
@@ -3786,6 +4053,11 @@
       const s = solicitacoes.find(item => item.id === id);
       if (!s) return;
 
+      if (!s.fotoHC || !s.fotoRG) {
+        showToast("Recuse ou peça reenvio: faltam as 2 fotos obrigatórias (HC e RG).");
+        return;
+      }
+
       const patFinal = normalizarPatente(s.sigla);
       const erroLimite = validarLimiteAltoComando(patFinal);
       if (erroLimite) {
@@ -3813,11 +4085,13 @@
         funcao: funcFinal,
         avalAtualizacao: false,
         instrucaoTeorica: s.instrucaoTeorica === "Sim",
-        instrucaoPratica: s.instrucaoPratica === "Sim"
+        instrucaoPratica: s.instrucaoPratica === "Sim",
+        fotoHC: s.fotoHC || "",
+        fotoRG: s.fotoRG || ""
       });
       solicitacoes = solicitacoes.filter(item => item.id !== id);
 
-      registrarLog(`${s.nome} ingressou no efetivo (${patFinal}${ehAltoComando ? "" : ` • ${s.turno}`}) • Função: ${funcFinal}`, novoId, "jaleco-up");
+      registrarLog(`${s.nome} ingressou no efetivo com HC + RG (${patFinal}${ehAltoComando ? "" : ` • ${s.turno}`})`, novoId, "jaleco-up");
       localStorage.setItem("hp_membros_unificado_v1", JSON.stringify(membros));
       salvarSolicitacoes();
       renderMembros();
@@ -3825,15 +4099,19 @@
       showToast(`${s.nome} aceito no efetivo! ID #${novoId}`);
     }
 
-    function recusarSolicitacao(id) {
+    function recusarSolicitacao(id, motivoRecusa = "") {
       if (!adminLiberado) return;
       const s = solicitacoes.find(item => item.id === id);
       solicitacoes = solicitacoes.filter(item => item.id !== id);
       if (s) {
-        registrarLog(`Solicitação de ingresso de ${s.nome} recusada`, s.id, "jaleco-down");
+        registrarLog(
+          `Solicitação de ingresso de ${s.nome} recusada${motivoRecusa ? ` (${motivoRecusa})` : ""}`,
+          s.id,
+          "jaleco-down"
+        );
       }
       salvarSolicitacoes();
-      showToast("Solicitação recusada.");
+      showToast(motivoRecusa ? `Recusado: ${motivoRecusa}` : "Solicitação recusada.");
     }
 
     function renderSolicitacoes() {
@@ -3847,34 +4125,49 @@
         return;
       }
 
-      listEl.innerHTML = solicitacoes.map(s => `
-        <div class="solicitacao-item">
-          <div class="solicitacao-topo">
-            <span class="patente-badge">${normalizarPatente(s.sigla)}</span>
-            <strong style="font-size:15px; color:#fff;">${s.nome}</strong>
-            <span style="font-size:12px; color:#c7d2fe;">${normalizarAt(s.discord)}</span>
-            <span class="meta-banner meta-turno">${s.turno}</span>
+      listEl.innerHTML = solicitacoes.map(s => {
+        const temHC = Boolean(s.fotoHC);
+        const temRG = Boolean(s.fotoRG);
+        const docsCompletos = temHC && temRG;
+
+        return `
+          <div class="solicitacao-item">
+            <div class="solicitacao-topo">
+              <span class="patente-badge">${normalizarPatente(s.sigla)}</span>
+              <strong style="font-size:15px; color:#fff;">${s.nome}</strong>
+              <span style="font-size:12px; color:#c7d2fe;">${normalizarAt(s.discord)}</span>
+              <span class="meta-banner meta-turno">${s.turno}</span>
+            </div>
+            <div class="solicitacao-meta">
+              <span class="inst-pill ok">HC: ${s.temHC || "Sim"}</span>
+              <span class="inst-pill ok">Idade: ${s.idade || 16}+</span>
+              <span class="inst-pill ${s.instrucaoTeorica === "Sim" ? "ok" : "no"}">Teórica: ${s.instrucaoTeorica}</span>
+              <span class="inst-pill ${s.instrucaoPratica === "Sim" ? "ok" : "no"}">Prática: ${s.instrucaoPratica}</span>
+              <span class="inst-pill ${docsCompletos ? "ok" : "no"}">Fotos: ${docsCompletos ? "2/2 (HC + RG)" : "Incompleto"}</span>
+            </div>
+
+            <div class="solicitacao-ajustes">
+              <button type="button" class="btn ${temHC ? "blue" : "sec"} sm" onclick="abrirDocSolicitacao(${s.id}, 'hc')">
+                ${temHC ? "🪪 Ver Foto HC" : "❌ Sem Foto HC"}
+              </button>
+              <button type="button" class="btn ${temRG ? "blue" : "sec"} sm" onclick="abrirDocSolicitacao(${s.id}, 'rg')">
+                ${temRG ? "📄 Ver Foto RG" : "❌ Sem Foto RG"}
+              </button>
+              <select class="role-select-inline" aria-label="Patente na aprovação" onchange="atualizarCampoSolicitacao(${s.id}, 'sigla', this.value)">
+                ${PATENTES.map(p => `<option value="${p.sigla}" ${normalizarPatente(s.sigla) === p.sigla ? "selected" : ""}>${p.sigla}</option>`).join("")}
+              </select>
+              <select class="role-select-inline" aria-label="Turno na aprovação" onchange="atualizarCampoSolicitacao(${s.id}, 'turno', this.value)">
+                ${turnos.map(t => `<option value="${t}" ${s.turno === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="solicitacao-btns">
+              <button type="button" class="btn green sm" style="flex:1;" onclick="aceitarSolicitacao(${s.id})">Aceitar</button>
+              <button type="button" class="btn sm" style="flex:1;" onclick="recusarSolicitacao(${s.id}, 'Falta HC/RG ou reprovado')">Recusar (Sem HC/RG)</button>
+            </div>
           </div>
-          <div class="solicitacao-meta">
-            <span class="inst-pill ok">HC: ${s.temHC || "Sim"}</span>
-            <span class="inst-pill ok">Idade: ${s.idade || 16}+</span>
-            <span class="inst-pill ${s.instrucaoTeorica === "Sim" ? "ok" : "no"}">Instrução Teórica: ${s.instrucaoTeorica}</span>
-            <span class="inst-pill ${s.instrucaoPratica === "Sim" ? "ok" : "no"}">Instrução Prática: ${s.instrucaoPratica}</span>
-          </div>
-          <div class="solicitacao-ajustes">
-            <select class="role-select-inline" aria-label="Patente na aprovação" onchange="atualizarCampoSolicitacao(${s.id}, 'sigla', this.value)">
-              ${PATENTES.map(p => `<option value="${p.sigla}" ${normalizarPatente(s.sigla) === p.sigla ? "selected" : ""}>${p.sigla}</option>`).join("")}
-            </select>
-            <select class="role-select-inline" aria-label="Turno na aprovação" onchange="atualizarCampoSolicitacao(${s.id}, 'turno', this.value)">
-              ${turnos.map(t => `<option value="${t}" ${s.turno === t ? "selected" : ""}>${t}</option>`).join("")}
-            </select>
-          </div>
-          <div class="solicitacao-btns">
-            <button type="button" class="btn green sm" style="flex:1;" onclick="aceitarSolicitacao(${s.id})">Aceitar</button>
-            <button type="button" class="btn sm" style="flex:1;" onclick="recusarSolicitacao(${s.id})">Recusar</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     /* FÉRIAS */
@@ -3930,6 +4223,8 @@
         funcao: normalizarFuncao(membro.funcao, membro.sigla),
         instrucaoTeorica: Boolean(membro.instrucaoTeorica),
         instrucaoPratica: Boolean(membro.instrucaoPratica),
+        fotoHC: membro.fotoHC || "",
+        fotoRG: membro.fotoRG || "",
         duracao,
         motivo
       });
@@ -3956,7 +4251,9 @@
             funcao: normalizarFuncao(pedido.funcao, pedido.sigla),
             avalAtualizacao: false,
             instrucaoTeorica: Boolean(pedido.instrucaoTeorica),
-            instrucaoPratica: Boolean(pedido.instrucaoPratica)
+            instrucaoPratica: Boolean(pedido.instrucaoPratica),
+            fotoHC: pedido.fotoHC || "",
+            fotoRG: pedido.fotoRG || ""
           };
 
       if (idxMembro >= 0) {
@@ -4011,7 +4308,9 @@
         funcao: normalizarFuncao(f.funcao, patFinal),
         avalAtualizacao: false,
         instrucaoTeorica: Boolean(f.instrucaoTeorica),
-        instrucaoPratica: Boolean(f.instrucaoPratica)
+        instrucaoPratica: Boolean(f.instrucaoPratica),
+        fotoHC: f.fotoHC || "",
+        fotoRG: f.fotoRG || ""
       };
 
       membrosEmFerias.splice(idx, 1);
@@ -4395,6 +4694,56 @@
       return desc || "efetivo";
     }
 
+    /* GERADOR DE PLANILHA CSV/EXCEL DO EFETIVO FILTRADO */
+    function gerarPlanilhaEfetivo() {
+      const lista = getFiltrados();
+      if (!lista.length) {
+        showToast("Nenhum membro no filtro para gerar planilha.");
+        return;
+      }
+
+      const escaparCSV = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const cabecalho = [
+        "ID",
+        "Patente",
+        "Nome",
+        "Discord",
+        "Turno",
+        "Função",
+        "Instrução Teórica",
+        "Instrução Prática",
+        "Foto HC",
+        "Foto RG"
+      ];
+
+      const linhas = lista.map(m => [
+        m.id,
+        normalizarPatente(m.sigla),
+        m.nome,
+        normalizarAt(m.discord),
+        isComandoAltoEscalao(m) ? "Alto Comando" : (m.turno || "—"),
+        normalizarFuncao(m.funcao, m.sigla),
+        m.instrucaoTeorica ? "Feita" : "Pendente",
+        m.instrucaoPratica ? "Feita" : "Pendente",
+        m.fotoHC ? "Anexada" : "Pendente",
+        m.fotoRG ? "Anexada" : "Pendente"
+      ]);
+
+      const conteudoCSV = "\uFEFF" + [
+        cabecalho.map(escaparCSV).join(";"),
+        ...linhas.map(row => row.map(escaparCSV).join(";"))
+      ].join("\r\n");
+
+      const blob = new Blob([conteudoCSV], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `planilha-efetivo-${gerarSlugFiltro()}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Planilha gerada com ${lista.length} membro(s)!`);
+    }
+
     /* EXPORTAR PNG DO FILTRO ATUAL */
     function exportarFiltroPNG() {
       const lista = getFiltrados();
@@ -4484,6 +4833,17 @@
       copiarTexto(at, at);
     }
 
+    /* COPIAR TODOS OS @ DO DISCORD DO EFETIVO FILTRADO */
+    function copiarTodosDiscords() {
+      const lista = getFiltrados();
+      if (!lista.length) {
+        showToast("Nenhum membro no filtro para copiar Discord.");
+        return;
+      }
+      const unicos = Array.from(new Set(lista.map(m => normalizarAt(m.discord))));
+      copiarTexto(unicos.join("\n"), `${unicos.length} @ do Discord copiado(s)!`);
+    }
+
     function copiarUm(id) {
       const m = membros.find(x => x.id === id);
       if (!m) return;
@@ -4508,6 +4868,20 @@
         <span class="instrucao-status-pill ${praticaOk ? "feita" : "nao-feita"}" title="${praticaOk ? "Instrução Prática realizada" : "Instrução Prática pendente"}">
           <span class="instrucao-dot"></span>Prática
         </span>
+      `;
+    }
+
+    function renderDocumentosBadgesHTML(m) {
+      const temHC = Boolean(m.fotoHC);
+      const temRG = Boolean(m.fotoRG);
+
+      return `
+        <button type="button" class="btn ${temHC ? "blue" : "sec"} sm" onclick="abrirDocMembro(${m.id}, 'hc')" title="${temHC ? "Visualizar foto do HC" : "Sem foto do HC anexada"}">
+          ${temHC ? "🪪 Foto HC" : "🪪 HC (Pendente)"}
+        </button>
+        <button type="button" class="btn ${temRG ? "blue" : "sec"} sm" onclick="abrirDocMembro(${m.id}, 'rg')" title="${temRG ? "Visualizar foto do RG" : "Sem foto do RG anexada"}">
+          ${temRG ? "📄 Foto RG" : "📄 RG (Pendente)"}
+        </button>
       `;
     }
 
@@ -4568,6 +4942,14 @@
               </select>
             </div>
             `}
+            <div>
+              <label>Atualizar Foto HC</label>
+              <input type="file" accept="image/*" onchange="atualizarFotoMembroInput(event, ${m.id}, 'hc')" />
+            </div>
+            <div>
+              <label>Atualizar Foto RG</label>
+              <input type="file" accept="image/*" onchange="atualizarFotoMembroInput(event, ${m.id}, 'rg')" />
+            </div>
           </div>
 
           <div class="admin-only" style="margin-top:8px;">
@@ -4636,6 +5018,7 @@
                 ${DISCORD_ICON_SVG}
               </button>
               ${renderInstrucoesBadgesHTML(m)}
+              ${renderDocumentosBadgesHTML(m)}
               ${m.avalAtualizacao ? `<span class="aval-pill ok">Aval Liberado</span>` : ""}
             </div>
             ${renderPerfilFuncaoHTML(m)}
@@ -4788,6 +5171,7 @@
 
                 ${m.turno ? `<span class="meta-banner meta-turno">${m.turno}</span>` : `<span class="meta-banner meta-turno">Alto Comando</span>`}
                 ${renderInstrucoesBadgesHTML(m)}
+                ${renderDocumentosBadgesHTML(m)}
                 ${m.avalAtualizacao ? `<span class="aval-pill ok">Aval Liberado</span>` : ""}
               </div>
 
