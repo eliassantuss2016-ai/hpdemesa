@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hub de Gestão RP • Hospital de Mesa</title>
+
+  <!-- Prévia / Spoiler do Link (Open Graph & Twitter Card) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Hub de Gestão RP • Hospital de Mesa" />
+  <meta property="og:description" content="Aliança Médica • One State RP — Informações, solicitações, macros e escala do efetivo." />
+  <meta property="og:image" content="https://toolsina.com/i/cmxne83dp05m7vewysdhfsojs.jpg" />
+  <meta property="og:image:secure_url" content="https://toolsina.com/i/cmxne83dp05m7vewysdhfsojs.jpg" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hub de Gestão RP • Hospital de Mesa" />
+  <meta name="twitter:description" content="Aliança Médica • One State RP — Informações, solicitações, macros e escala do efetivo." />
+  <meta name="twitter:image" content="https://toolsina.com/i/cmxne83dp05m7vewysdhfsojs.jpg" />
+
   <style>
     :root {
       --bg: #080c14;
@@ -152,6 +165,15 @@
       margin-bottom: 14px;
     }
 
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
     .hero-badge {
       display: inline-flex;
       align-items: center;
@@ -165,7 +187,6 @@
       letter-spacing: 0.6px;
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
     }
 
     .hero-panel h2 {
@@ -206,6 +227,43 @@
       background: rgba(245, 158, 11, 0.18);
       border-color: var(--gold);
       color: var(--gold-light);
+    }
+
+    /* EDITORES DO INÍCIO (MODO GESTOR) */
+    .inicio-editor-panel {
+      display: none;
+      background: rgba(8, 12, 20, 0.88);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    body.admin-unlocked .inicio-editor-panel.open {
+      display: block;
+    }
+
+    .inicio-editor-panel h4 {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .editor-list-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .editor-list-row input {
+      flex: 1;
     }
 
     /* CARDS PADRÃO */
@@ -299,11 +357,19 @@
 
     .cartilha-content { padding: 14px; }
 
+    .cartilha-header-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
     .cartilha-title {
       font-size: 20px;
       font-weight: 900;
       color: var(--gold-light);
-      margin-bottom: 6px;
       line-height: 1.25;
     }
 
@@ -649,6 +715,50 @@
 
     .doc-status-line.ok {
       color: #86efac;
+    }
+
+    /* PAINEL DE DOCUMENTOS NO PERFIL DO EFETIVO (PODER DE GESTOR) */
+    .gestor-docs-panel {
+      background: rgba(11, 15, 23, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .gestor-docs-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #bae6fd;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gestor-doc-slot {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gestor-doc-slot.ok {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .gestor-doc-thumb {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      cursor: pointer;
     }
 
     /* SEÇÃO SIST HP MACROS */
@@ -1516,7 +1626,7 @@
   <div id="crownModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="crownModalTitle">
     <div class="modal-card">
       <h4 id="crownModalTitle"><span>👑</span> PIN de Gestão</h4>
-      <p>Informe o PIN único de login para liberar aprovação de ingresso, conferência de HC/RG, férias, desligamento, planilha e macros.</p>
+      <p>Informe o PIN único de login para liberar aprovação de ingresso, conferência/anexo de HC e RG, edição da tela Início, férias, desligamento, planilha e macros.</p>
       <form onsubmit="handleCrownPasswordSubmit(event)">
         <input type="password" id="crownPasswordInput" placeholder="Digite o PIN de login" autocomplete="current-password" required />
         <div id="crownModalErr" class="modal-err"></div>
@@ -1610,13 +1720,42 @@
   <main class="wrap">
 
     <!-- =================================================================== -->
-    <!-- 1. PÁGINA PRINCIPAL: CONSULTA ORGANIZADA POR SEÇÕES                -->
+    <!-- 1. PÁGINA PRINCIPAL: CONSULTA ORGANIZADA & EDITÁVEL PELO GESTOR     -->
     <!-- =================================================================== -->
     <section id="sec-inicio" class="section-view active">
       <div class="hero-panel">
-        <span class="hero-badge">Painel de Consulta • Hospital de Mesa</span>
-        <h2>Informações & Diretrizes da Corporação</h2>
-        <p>Tudo que é de consulta fica aqui, organizado por seções. Solicitações de ingresso, férias e desligamento ficam nas abas dedicadas.</p>
+        <div class="hero-top-row">
+          <span id="inicioHeroBadge" class="hero-badge">Painel de Consulta • Hospital de Mesa</span>
+          <button type="button" class="btn gold sm admin-only" onclick="toggleEditorInicio('hero')">✏️ Editar Painel</button>
+        </div>
+        <h2 id="inicioHeroTitulo">Informações & Diretrizes da Corporação</h2>
+        <p id="inicioHeroSub">Tudo que é de consulta fica aqui, organizado por seções. Solicitações de ingresso, férias e desligamento ficam nas abas dedicadas.</p>
+
+        <!-- EDITOR DO PAINEL HERO (GESTOR) -->
+        <div id="editor-inicio-hero" class="inicio-editor-panel">
+          <h4>
+            <span>✏️ Editar Cabeçalho do Início</span>
+            <button type="button" class="btn sec sm" onclick="toggleEditorInicio('hero')">Fechar</button>
+          </h4>
+          <div class="form-grid">
+            <div>
+              <label>Etiqueta Superior (Badge)</label>
+              <input type="text" id="editHeroBadgeInput" />
+            </div>
+            <div>
+              <label>Título Principal</label>
+              <input type="text" id="editHeroTituloInput" />
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>Descrição / Subtítulo</label>
+            <textarea id="editHeroSubInput"></textarea>
+          </div>
+          <div class="inline-row" style="margin-top:8px;">
+            <button type="button" class="btn green sm" style="flex:1;" onclick="salvarEditorHero()">💾 Salvar Painel</button>
+            <button type="button" class="btn sec sm" onclick="restaurarPadraoInicio('hero')">Restaurar Padrão</button>
+          </div>
+        </div>
 
         <div class="anchor-strip">
           <a href="#cartilha-ilustrada" class="anchor-link gold">Cartilha Anti-Assédio</a>
@@ -1726,8 +1865,59 @@
         </svg>
 
         <div class="cartilha-content">
-          <h2 class="cartilha-title">ASSÉDIO NÃO É ROLEPLAY!</h2>
-          <p class="cartilha-lead">Respeito, consentimento e segurança fazem parte de um RP de qualidade.</p>
+          <div class="cartilha-header-bar">
+            <h2 id="cartilhaTituloView" class="cartilha-title">ASSÉDIO NÃO É ROLEPLAY!</h2>
+            <button type="button" class="btn gold sm admin-only" onclick="toggleEditorInicio('cartilha')">✏️ Editar Cartilha</button>
+          </div>
+          <p id="cartilhaLeadView" class="cartilha-lead">Respeito, consentimento e segurança fazem parte de um RP de qualidade.</p>
+
+          <!-- EDITOR DA CARTILHA (GESTOR) -->
+          <div id="editor-inicio-cartilha" class="inicio-editor-panel">
+            <h4>
+              <span>✏️ Editar Textos da Cartilha Anti-Assédio</span>
+              <button type="button" class="btn sec sm" onclick="toggleEditorInicio('cartilha')">Fechar</button>
+            </h4>
+            <div class="form-grid">
+              <div>
+                <label>Título da Cartilha</label>
+                <input type="text" id="editCartilhaTitulo" />
+              </div>
+              <div>
+                <label>Frase de Destaque (Subtítulo)</label>
+                <input type="text" id="editCartilhaLead" />
+              </div>
+            </div>
+            <div style="margin-top:8px;">
+              <label>O que é Assédio?</label>
+              <textarea id="editCartilhaDefinicao"></textarea>
+            </div>
+            <div style="margin-top:8px;">
+              <label>Regras de Consentimento (1 por linha)</label>
+              <textarea id="editCartilhaConsentimento"></textarea>
+            </div>
+            <div style="margin-top:8px;">
+              <label>Comportamentos Proibidos (1 por linha)</label>
+              <textarea id="editCartilhaProibidos"></textarea>
+            </div>
+            <div style="margin-top:8px;">
+              <label>Como Denunciar (1 bloco por linha — use "Título: descrição")</label>
+              <textarea id="editCartilhaDenuncia"></textarea>
+            </div>
+            <div class="form-grid" style="margin-top:8px;">
+              <div>
+                <label>Faixa Final (Título)</label>
+                <input type="text" id="editCartilhaEndTitulo" />
+              </div>
+              <div>
+                <label>Faixa Final (Subtítulo)</label>
+                <input type="text" id="editCartilhaEndSub" />
+              </div>
+            </div>
+            <div class="inline-row" style="margin-top:8px;">
+              <button type="button" class="btn green sm" style="flex:1;" onclick="salvarEditorCartilha()">💾 Salvar Cartilha</button>
+              <button type="button" class="btn sec sm" onclick="restaurarPadraoInicio('cartilha')">Restaurar Padrão</button>
+            </div>
+          </div>
 
           <div class="scope-highlight">
             <h3>Atenção: Assédio Acontece Dentro e Fora do RP</h3>
@@ -1766,17 +1956,12 @@
 
           <div class="mini-card">
             <h3>O que é Assédio?</h3>
-            <p>É todo comportamento insistente, constrangedor, ofensivo ou abusivo que cause desconforto, humilhação, medo ou pressão, <strong>dentro ou fora do RP</strong>. Pode acontecer no chat, voz, mensagens ou interações.</p>
+            <p id="cartilhaDefinicaoView"></p>
           </div>
 
           <div class="mini-card">
             <h3>Consentimento</h3>
-            <ul>
-              <li>• O "não" deve ser respeitado imediatamente.</li>
-              <li>• Silêncio não é consentimento.</li>
-              <li>• Ninguém é obrigado a participar.</li>
-              <li>• O consentimento pode ser retirado a qualquer momento.</li>
-            </ul>
+            <ul id="cartilhaConsentimentoList"></ul>
           </div>
 
           <div class="mini-card">
@@ -1846,87 +2031,114 @@
 
           <div class="mini-card">
             <h3>Comportamentos Proibidos</h3>
-            <ul>
-              <li>• Piadas sexuais indesejadas • Humilhar em público</li>
-              <li>• Insistir depois de um "não" • Ameaçar ou pressionar</li>
-              <li>• Mensagens invasivas • Perseguir no jogo</li>
-              <li>• Forçar romance ou cena íntima • Usar cargo/influência para constranger</li>
-            </ul>
+            <ul id="cartilhaProibidosList"></ul>
           </div>
 
           <div class="mini-card">
             <h3>Sofreu ou Presenciou? Como Denunciar</h3>
-            <ul>
-              <li><strong>Sofreu:</strong> afaste-se, não se sinta culpado(a), guarde provas (prints, vídeos, áudios, horário e nomes), procure a administração pelos canais oficiais e bloqueie se necessário.</li>
-              <li><strong>Presenciou:</strong> não normalize, não ria e não incentive, apoie a vítima, ajude a guardar provas e oriente a denunciar.</li>
-              <li><strong>Denuncie:</strong> pelo <strong>Discord oficial do One State RP</strong>, no canal de reclamações, conforme as orientações da administração.</li>
-            </ul>
+            <ul id="cartilhaDenunciaList"></ul>
           </div>
 
           <div class="cartilha-end">
-            <strong>TODO TIPO DE ASSÉDIO DEVE SER COMBATIDO!</strong>
-            <span>Sexual, moral, discriminatório, perseguição ou abuso de autoridade: nenhum é aceitável.</span>
+            <strong id="cartilhaEndTituloView">TODO TIPO DE ASSÉDIO DEVE SER COMBATIDO!</strong>
+            <span id="cartilhaEndSubView">Sexual, moral, discriminatório, perseguição ou abuso de autoridade: nenhum é aceitável.</span>
           </div>
 
           <div class="assessoria-note">
             <span><strong>+ HOSPITAL DE MESA</strong> • Respeito, segurança e bem-estar</span>
-            <span> <strong></strong></span>
+            <span><strong></strong></span>
           </div>
         </div>
       </article>
 
-      <!-- SEÇÃO DE CONSULTA: SIGLAS -->
+      <!-- SEÇÃO DE CONSULTA: SIGLAS (EDITÁVEL PELO GESTOR) -->
       <div id="secao-siglas" class="card">
         <h3>
-          <span>Siglas</span>
-          <span class="tag gold">CONSULTA</span>
+          <span id="siglasTituloView">Siglas</span>
+          <div class="header-actions-group">
+            <span class="tag gold">CONSULTA</span>
+            <button type="button" class="btn gold sm admin-only" onclick="toggleEditorInicio('siglas')">✏️ Editar Siglas</button>
+          </div>
         </h3>
-        <ul class="list-box">
-          <li><span class="tag">1</span> Enfermeiro <strong>[ENF]</strong></li>
-          <li><span class="tag">2</span> Enfermeiro Clínico <strong>[ENF-CLI]</strong></li>
-          <li><span class="tag">3</span> Assistente Médico <strong>[ASS-MED]</strong></li>
-          <li><span class="tag">4</span> Médico Interno <strong>[MED-INT]</strong></li>
-          <li><span class="tag">5</span> Médico Residente <strong>[MED-RES]</strong></li>
-          <li><span class="tag">6</span> Clínico Geral <strong>[CLI-GER]</strong></li>
-          <li><span class="tag">7</span> Médico Especializado <strong>[MED-ESP]</strong></li>
-          <li><span class="tag">8</span> Plantonista <strong>[PLA]</strong></li>
-          <li><span class="tag">9</span> Médico Sub-Chefe <strong>[MED SUB CHEFE]</strong></li>
-          <li><span class="tag">10</span> Médico-Chefe <strong>[MÉDICO-CHEFE]</strong></li>
-        </ul>
+
+        <div id="editor-inicio-siglas" class="inicio-editor-panel">
+          <h4>
+            <span>✏️ Editar Seção Siglas</span>
+            <button type="button" class="btn sec sm" onclick="toggleEditorInicio('siglas')">Fechar</button>
+          </h4>
+          <div style="margin-bottom:8px;">
+            <label>Título da Seção</label>
+            <input type="text" id="editSiglasTitulo" />
+          </div>
+          <label>Lista de Siglas (1 por linha — formato: Cargo [SIGLA])</label>
+          <textarea id="editSiglasItens" style="min-height:140px;"></textarea>
+          <div class="inline-row" style="margin-top:8px;">
+            <button type="button" class="btn green sm" style="flex:1;" onclick="salvarEditorListaSimples('siglas')">💾 Salvar Siglas</button>
+            <button type="button" class="btn sec sm" onclick="restaurarPadraoInicio('siglas')">Restaurar Padrão</button>
+          </div>
+        </div>
+
+        <ul id="listaSiglasView" class="list-box"></ul>
       </div>
 
-      <!-- SEÇÃO DE CONSULTA: TURNOS, VTRS & OPERAÇÃO -->
+      <!-- SEÇÃO DE CONSULTA: TURNOS, VTRS & OPERAÇÃO (EDITÁVEL PELO GESTOR) -->
       <div id="secao-turnos" class="card">
         <h3>
-          <span>Turnos, VTRs & Operação</span>
-          <span class="tag blue">CONSULTA</span>
+          <span id="turnosTituloView">Turnos, VTRs & Operação</span>
+          <div class="header-actions-group">
+            <span class="tag blue">CONSULTA</span>
+            <button type="button" class="btn gold sm admin-only" onclick="toggleEditorInicio('turnos')">✏️ Editar Operação</button>
+          </div>
         </h3>
-        <ul class="list-box">
-          <li><strong>Turnos:</strong> Manhã (08h–12h) | Tarde (14h–18h) | Noite (18h30–22h30) | Madrugada (23h–02h). Mínimo 1h por plantão (seg a sex).</li>
-          <li><strong>Formação Geral:</strong> Seg a sex às 21h (obrigatória para quem estiver online; ausência gera reprimida).</li>
-          <li><strong>Flobby (/flobby):</strong> Avisos urgentes internos (proibido conversas paralelas).</li>
-          <li><strong>Comando /n:</strong> Explicar situações fora do RP (Nárnia) e tirar dúvidas teóricas.</li>
-          <li><strong>Piso 02:</strong> Restrito para instruções, formações e reuniões particulares.</li>
-          <li><strong>Farm & Reanimação:</strong> Farm fora do estacionamento com pisca-alerta; reanimação no estacionamento exige supervisão ou jaleco [MED-INT]+.</li>
-          <li><strong>Velocidade:</strong> Até 50 km/h nos arredores do HP e até 100 km/h no centro (sirene ligada em chamado de reanimação permite ultrapassar).</li>
-          <li><strong>Drone & Emojis:</strong> Gravador de tela para suporte/provas; aperto de mão e abraço permitidos, dança e beijo proibidos no Piso 1.</li>
-        </ul>
+
+        <div id="editor-inicio-turnos" class="inicio-editor-panel">
+          <h4>
+            <span>✏️ Editar Turnos, VTRs & Operação</span>
+            <button type="button" class="btn sec sm" onclick="toggleEditorInicio('turnos')">Fechar</button>
+          </h4>
+          <div style="margin-bottom:8px;">
+            <label>Título da Seção</label>
+            <input type="text" id="editTurnosTitulo" />
+          </div>
+          <label>Regras e Diretrizes (1 por linha — use "Título: descrição")</label>
+          <textarea id="editTurnosItens" style="min-height:150px;"></textarea>
+          <div class="inline-row" style="margin-top:8px;">
+            <button type="button" class="btn green sm" style="flex:1;" onclick="salvarEditorListaSimples('turnos')">💾 Salvar Operação</button>
+            <button type="button" class="btn sec sm" onclick="restaurarPadraoInicio('turnos')">Restaurar Padrão</button>
+          </div>
+        </div>
+
+        <ul id="listaTurnosView" class="list-box"></ul>
       </div>
 
-      <!-- SEÇÃO DE CONSULTA: CÓDIGO DISCIPLINAR (MD) -->
+      <!-- SEÇÃO DE CONSULTA: CÓDIGO DISCIPLINAR (MD) (EDITÁVEL PELO GESTOR) -->
       <div id="secao-md" class="card">
         <h3>
-          <span>Código Disciplinar (MD)</span>
-          <span class="tag">CONSULTA</span>
+          <span id="mdTituloView">Código Disciplinar (MD)</span>
+          <div class="header-actions-group">
+            <span class="tag">CONSULTA</span>
+            <button type="button" class="btn gold sm admin-only" onclick="toggleEditorInicio('md')">✏️ Editar Código MD</button>
+          </div>
         </h3>
-        <ul class="list-box">
-          <li><span class="tag gold">Reprimida</span> <strong>MD1:</strong> Recusa em prestar assistência sem justificativa • <strong>MD8:</strong> Desrespeito a colegas ou civis • <strong>MD9:</strong> Desobediência à hierarquia.</li>
-          <li><span class="tag gold">Advertência</span> <strong>MD3:</strong> Descumprimento de regras do projeto • <strong>MD5:</strong> Atestado fora do hospital • <strong>MD6:</strong> Reanimação em área de risco • <strong>MD4/MD10:</strong> Uso indevido de VTR ou carro pessoal • <strong>MD11:</strong> Conduta inadequada de RP.</li>
-          <li><span class="tag">Desligamento</span> <strong>MD2:</strong> Uso de armas de fogo • <strong>MD7:</strong> Associação com gangues/crimes • <strong>MD12:</strong> Uso abusivo do taser • <strong>Faltas:</strong> 3 faltas não justificadas na semana = rebaixamento; reincidência = desligamento.</li>
-          <li><strong>Reanimação Proibida:</strong> Zonas de conflito/tiroteios, sedes de corporações (HP, DP, Base/EB) e sem autorização de terceiros vivos no local.</li>
-          <li><strong>Remédios em Facções:</strong> Proibido vender dentro de QGs; atenda do outro lado da rua, dentro da VTR trancada.</li>
-          <li><span class="tag green">RP16</span> <strong>Proteção aos membros:</strong> Crimes contra socorristas (90 min a 12h de ban).</li>
-        </ul>
+
+        <div id="editor-inicio-md" class="inicio-editor-panel">
+          <h4>
+            <span>✏️ Editar Código Disciplinar (MD)</span>
+            <button type="button" class="btn sec sm" onclick="toggleEditorInicio('md')">Fechar</button>
+          </h4>
+          <div style="margin-bottom:8px;">
+            <label>Título da Seção</label>
+            <input type="text" id="editMdTitulo" />
+          </div>
+          <label>Artigos e Penalidades (1 por linha — use "Etiqueta | Título: descrição")</label>
+          <textarea id="editMdItens" style="min-height:150px;"></textarea>
+          <div class="inline-row" style="margin-top:8px;">
+            <button type="button" class="btn green sm" style="flex:1;" onclick="salvarEditorListaSimples('md')">💾 Salvar Código MD</button>
+            <button type="button" class="btn sec sm" onclick="restaurarPadraoInicio('md')">Restaurar Padrão</button>
+          </div>
+        </div>
+
+        <ul id="listaMdView" class="list-box"></ul>
       </div>
     </section>
 
@@ -2148,7 +2360,7 @@
     <section id="sec-efetivo" class="section-view">
       <div class="section-heading">
         <h2>Efetivo & Escala</h2>
-        <p>Fotos HC e RG vinculadas, cópia dos @ do Discord em lote, gerador de planilha Excel/CSV e exportação PNG.</p>
+        <p>Fotos HC e RG gerenciáveis pelo comando, cópia dos @ do Discord em lote, planilha estruturada e exportação PNG.</p>
       </div>
 
       <!-- ESPAÇO DE LOGS E HISTÓRICO NA ÁREA DE GESTÃO -->
@@ -2270,7 +2482,7 @@
           <span>Lista do Efetivo</span>
           <div class="header-actions-group">
             <button type="button" class="btn discord-btn sm" onclick="copiarTodosDiscords()" title="Copiar todos os @ do Discord do filtro atual">📋 Copiar @ DC</button>
-            <button type="button" class="btn green sm" onclick="gerarPlanilhaEfetivo()" title="Baixar planilha Excel/CSV do efetivo filtrado">📊 Gerar Planilha</button>
+            <button type="button" class="btn green sm" onclick="gerarPlanilhaEfetivo()" title="Baixar planilha organizada do efetivo">📊 Planilha Organizada</button>
             <button type="button" class="btn blue sm" onclick="exportarFiltroPNG()">🖼️ Gerar PNG</button>
             <button type="button" class="btn gold sm admin-only" onclick="copiarTodosFiltrados()">📋 Copiar Filtrados</button>
           </div>
@@ -2458,6 +2670,68 @@
       "Alto Comando"
     ];
 
+    /* CONTEÚDO PADRÃO EDITÁVEL DA ABA INÍCIO */
+    const INICIO_CONTEUDO_PADRAO = {
+      heroBadge: "Painel de Consulta • Hospital de Mesa",
+      heroTitulo: "Informações & Diretrizes da Corporação",
+      heroSub: "Tudo que é de consulta fica aqui, organizado por seções. Solicitações de ingresso, férias e desligamento ficam nas abas dedicadas.",
+      cartilhaTitulo: "ASSÉDIO NÃO É ROLEPLAY!",
+      cartilhaLead: "Respeito, consentimento e segurança fazem parte de um RP de qualidade.",
+      cartilhaDefinicao: "É todo comportamento insistente, constrangedor, ofensivo ou abusivo que cause desconforto, humilhação, medo ou pressão, dentro ou fora do RP. Pode acontecer no chat, voz, mensagens ou interações.",
+      cartilhaConsentimento: [
+        "O \"não\" deve ser respeitado imediatamente.",
+        "Silêncio não é consentimento.",
+        "Ninguém é obrigado a participar.",
+        "O consentimento pode ser retirado a qualquer momento."
+      ],
+      cartilhaProibidos: [
+        "Piadas sexuais indesejadas • Humilhar em público",
+        "Insistir depois de um \"não\" • Ameaçar ou pressionar",
+        "Mensagens invasivas • Perseguir no jogo",
+        "Forçar romance ou cena íntima • Usar cargo/influência para constranger"
+      ],
+      cartilhaDenuncia: [
+        "Sofreu: afaste-se, não se sinta culpado(a), guarde provas (prints, vídeos, áudios, horário e nomes), procure a administração pelos canais oficiais e bloqueie se necessário.",
+        "Presenciou: não normalize, não ria e não incentive, apoie a vítima, ajude a guardar provas e oriente a denunciar.",
+        "Denuncie: pelo Discord oficial do One State RP, no canal de reclamações, conforme as orientações da administração."
+      ],
+      cartilhaEndTitulo: "TODO TIPO DE ASSÉDIO DEVE SER COMBATIDO!",
+      cartilhaEndSub: "Sexual, moral, discriminatório, perseguição ou abuso de autoridade: nenhum é aceitável.",
+      siglasTitulo: "Siglas",
+      siglasItens: [
+        "Enfermeiro [ENF]",
+        "Enfermeiro Clínico [ENF-CLI]",
+        "Assistente Médico [ASS-MED]",
+        "Médico Interno [MED-INT]",
+        "Médico Residente [MED-RES]",
+        "Clínico Geral [CLI-GER]",
+        "Médico Especializado [MED-ESP]",
+        "Plantonista [PLA]",
+        "Médico Sub-Chefe [MED SUB CHEFE]",
+        "Médico-Chefe [MÉDICO-CHEFE]"
+      ],
+      turnosTitulo: "Turnos, VTRs & Operação",
+      turnosItens: [
+        "Turnos: Manhã (08h–12h) | Tarde (14h–18h) | Noite (18h30–22h30) | Madrugada (23h–02h). Mínimo 1h por plantão (seg a sex).",
+        "Formação Geral: Seg a sex às 21h (obrigatória para quem estiver online; ausência gera reprimida).",
+        "Flobby (/flobby): Avisos urgentes internos (proibido conversas paralelas).",
+        "Comando /n: Explicar situações fora do RP (Nárnia) e tirar dúvidas teóricas.",
+        "Piso 02: Restrito para instruções, formações e reuniões particulares.",
+        "Farm & Reanimação: Farm fora do estacionamento com pisca-alerta; reanimação no estacionamento exige supervisão ou jaleco [MED-INT]+.",
+        "Velocidade: Até 50 km/h nos arredores do HP e até 100 km/h no centro (sirene ligada em chamado de reanimação permite ultrapassar).",
+        "Drone & Emojis: Gravador de tela para suporte/provas; aperto de mão e abraço permitidos, dança e beijo proibidos no Piso 1."
+      ],
+      mdTitulo: "Código Disciplinar (MD)",
+      mdItens: [
+        "Reprimida | MD1: Recusa em prestar assistência sem justificativa • MD8: Desrespeito a colegas ou civis • MD9: Desobediência à hierarquia.",
+        "Advertência | MD3: Descumprimento de regras do projeto • MD5: Atestado fora do hospital • MD6: Reanimação em área de risco • MD4/MD10: Uso indevido de VTR ou carro pessoal • MD11: Conduta inadequada de RP.",
+        "Desligamento | MD2: Uso de armas de fogo • MD7: Associação com gangues/crimes • MD12: Uso abusivo do taser • Faltas: 3 faltas não justificadas na semana = rebaixamento; reincidência = desligamento.",
+        "Reanimação Proibida: Zonas de conflito/tiroteios, sedes de corporações (HP, DP, Base/EB) e sem autorização de terceiros vivos no local.",
+        "Remédios em Facções: Proibido vender dentro de QGs; atenda do outro lado da rua, dentro da VTR trancada.",
+        "RP16 | Proteção aos membros: Crimes contra socorristas (90 min a 12h de ban)."
+      ]
+    };
+
     const MACROS_PADRAO = [
       {
         id: "apresentacao",
@@ -2517,6 +2791,14 @@
       }
     ];
 
+    function escaparHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function normalizarPatente(sigla) {
       const s = (sigla || "").trim().toUpperCase();
       if (
@@ -2534,6 +2816,12 @@
         return "MÉDICO-CHEFE";
       }
       return s || "ENF";
+    }
+
+    function nomeCompletoPatente(sigla) {
+      const norm = normalizarPatente(sigla);
+      const achado = PATENTES.find(p => p.sigla === norm);
+      return achado ? achado.nome : norm;
     }
 
     function isComandoAltoEscalao(m) {
@@ -2719,6 +3007,11 @@
     );
     localStorage.setItem("hp_membros_unificado_v1", JSON.stringify(membros));
 
+    let inicioConteudo = {
+      ...INICIO_CONTEUDO_PADRAO,
+      ...(JSON.parse(localStorage.getItem("hp_inicio_conteudo_v1")) || {})
+    };
+
     let solicitacoes = JSON.parse(localStorage.getItem("hp_solicitacoes_v1")) || [];
     let desligamentos = JSON.parse(localStorage.getItem("hp_desligamentos_v1")) || [];
     let solicitacoesFerias = JSON.parse(localStorage.getItem("hp_solicitacoes_ferias_v1")) || [];
@@ -2757,6 +3050,7 @@
     function getSnapshotEstado() {
       return {
         membros,
+        inicioConteudo,
         solicitacoes,
         desligamentos,
         solicitacoesFerias,
@@ -2815,6 +3109,10 @@
           membros = aplicarComandoAtualizado(normalizarListaMembros(remote.membros));
           localStorage.setItem("hp_membros_unificado_v1", JSON.stringify(membros));
         }
+        if (remote.inicioConteudo && typeof remote.inicioConteudo === "object") {
+          inicioConteudo = { ...INICIO_CONTEUDO_PADRAO, ...remote.inicioConteudo };
+          localStorage.setItem("hp_inicio_conteudo_v1", JSON.stringify(inicioConteudo));
+        }
         if (Array.isArray(remote.solicitacoes)) {
           solicitacoes = remote.solicitacoes;
           localStorage.setItem("hp_solicitacoes_v1", JSON.stringify(solicitacoes));
@@ -2853,6 +3151,7 @@
           localStorage.setItem("hp_funcoes_v1", JSON.stringify(funcoes));
         }
 
+        renderInicioConteudo();
         refreshTurnosSelects();
         refreshFuncoesSelects();
         atualizarTudoMacros();
@@ -2863,7 +3162,225 @@
     }
 
     /* ===================================================================== */
-    /* COMPRESSÃO E VISUALIZAÇÃO DAS 2 FOTOS (HC E RG)                       */
+    /* RENDERIZAÇÃO & EDIÇÃO DA PÁGINA "INÍCIO" (PODER DE GESTOR)            */
+    /* ===================================================================== */
+    function salvarInicioConteudo() {
+      localStorage.setItem("hp_inicio_conteudo_v1", JSON.stringify(inicioConteudo));
+      renderInicioConteudo();
+      agendarSincronizacaoNuvem();
+    }
+
+    function formatarLinhaComPrefixoNegrito(texto) {
+      const limpo = escaparHTML(texto);
+      const idxDoisPontos = limpo.indexOf(":");
+      if (idxDoisPontos > 0 && idxDoisPontos < 45) {
+        const prefixo = limpo.slice(0, idxDoisPontos + 1);
+        const resto = limpo.slice(idxDoisPontos + 1);
+        return `<strong>${prefixo}</strong>${resto}`;
+      }
+      return limpo;
+    }
+
+    function renderInicioConteudo() {
+      const c = inicioConteudo;
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt("inicioHeroBadge", c.heroBadge);
+      setTxt("inicioHeroTitulo", c.heroTitulo);
+      setTxt("inicioHeroSub", c.heroSub);
+
+      setTxt("cartilhaTituloView", c.cartilhaTitulo);
+      setTxt("cartilhaLeadView", c.cartilhaLead);
+      setTxt("cartilhaDefinicaoView", c.cartilhaDefinicao);
+      setTxt("cartilhaEndTituloView", c.cartilhaEndTitulo);
+      setTxt("cartilhaEndSubView", c.cartilhaEndSub);
+
+      const consentUl = document.getElementById("cartilhaConsentimentoList");
+      if (consentUl) {
+        consentUl.innerHTML = (c.cartilhaConsentimento || [])
+          .map(item => `<li>• ${escaparHTML(item)}</li>`)
+          .join("");
+      }
+
+      const proibUl = document.getElementById("cartilhaProibidosList");
+      if (proibUl) {
+        proibUl.innerHTML = (c.cartilhaProibidos || [])
+          .map(item => `<li>• ${escaparHTML(item)}</li>`)
+          .join("");
+      }
+
+      const denUl = document.getElementById("cartilhaDenunciaList");
+      if (denUl) {
+        denUl.innerHTML = (c.cartilhaDenuncia || [])
+          .map(item => `<li>${formatarLinhaComPrefixoNegrito(item)}</li>`)
+          .join("");
+      }
+
+      setTxt("siglasTituloView", c.siglasTitulo);
+      const siglasUl = document.getElementById("listaSiglasView");
+      if (siglasUl) {
+        siglasUl.innerHTML = (c.siglasItens || []).map((item, idx) => {
+          const limpo = escaparHTML(item).replace(/\[([^\]]+)\]/g, "<strong>[$1]</strong>");
+          return `<li><span class="tag">${idx + 1}</span> ${limpo}</li>`;
+        }).join("");
+      }
+
+      setTxt("turnosTituloView", c.turnosTitulo);
+      const turnosUl = document.getElementById("listaTurnosView");
+      if (turnosUl) {
+        turnosUl.innerHTML = (c.turnosItens || [])
+          .map(item => `<li>${formatarLinhaComPrefixoNegrito(item)}</li>`)
+          .join("");
+      }
+
+      setTxt("mdTituloView", c.mdTitulo);
+      const mdUl = document.getElementById("listaMdView");
+      if (mdUl) {
+        mdUl.innerHTML = (c.mdItens || []).map(item => {
+          const partes = String(item).split("|");
+          if (partes.length >= 2) {
+            const badge = partes[0].trim();
+            const conteudo = partes.slice(1).join("|").trim();
+            const corTag = /desligamento/i.test(badge) ? "" : (/rp16|prote/i.test(badge) ? "green" : "gold");
+            return `<li><span class="tag ${corTag}">${escaparHTML(badge)}</span> ${formatarLinhaComPrefixoNegrito(conteudo)}</li>`;
+          }
+          return `<li>${formatarLinhaComPrefixoNegrito(item)}</li>`;
+        }).join("");
+      }
+    }
+
+    function toggleEditorInicio(bloco) {
+      if (!adminLiberado) {
+        showToast("Ative o PIN de gestão (👑) para editar o Início.");
+        return;
+      }
+      const panel = document.getElementById(`editor-inicio-${bloco}`);
+      if (!panel) return;
+      const abrindo = !panel.classList.contains("open");
+      panel.classList.toggle("open", abrindo);
+      if (!abrindo) return;
+
+      const c = inicioConteudo;
+      if (bloco === "hero") {
+        document.getElementById("editHeroBadgeInput").value = c.heroBadge || "";
+        document.getElementById("editHeroTituloInput").value = c.heroTitulo || "";
+        document.getElementById("editHeroSubInput").value = c.heroSub || "";
+      } else if (bloco === "cartilha") {
+        document.getElementById("editCartilhaTitulo").value = c.cartilhaTitulo || "";
+        document.getElementById("editCartilhaLead").value = c.cartilhaLead || "";
+        document.getElementById("editCartilhaDefinicao").value = c.cartilhaDefinicao || "";
+        document.getElementById("editCartilhaConsentimento").value = (c.cartilhaConsentimento || []).join("\n");
+        document.getElementById("editCartilhaProibidos").value = (c.cartilhaProibidos || []).join("\n");
+        document.getElementById("editCartilhaDenuncia").value = (c.cartilhaDenuncia || []).join("\n");
+        document.getElementById("editCartilhaEndTitulo").value = c.cartilhaEndTitulo || "";
+        document.getElementById("editCartilhaEndSub").value = c.cartilhaEndSub || "";
+      } else if (bloco === "siglas") {
+        document.getElementById("editSiglasTitulo").value = c.siglasTitulo || "";
+        document.getElementById("editSiglasItens").value = (c.siglasItens || []).join("\n");
+      } else if (bloco === "turnos") {
+        document.getElementById("editTurnosTitulo").value = c.turnosTitulo || "";
+        document.getElementById("editTurnosItens").value = (c.turnosItens || []).join("\n");
+      } else if (bloco === "md") {
+        document.getElementById("editMdTitulo").value = c.mdTitulo || "";
+        document.getElementById("editMdItens").value = (c.mdItens || []).join("\n");
+      }
+    }
+
+    function salvarEditorHero() {
+      if (!adminLiberado) return;
+      inicioConteudo.heroBadge = document.getElementById("editHeroBadgeInput").value.trim() || INICIO_CONTEUDO_PADRAO.heroBadge;
+      inicioConteudo.heroTitulo = document.getElementById("editHeroTituloInput").value.trim() || INICIO_CONTEUDO_PADRAO.heroTitulo;
+      inicioConteudo.heroSub = document.getElementById("editHeroSubInput").value.trim() || INICIO_CONTEUDO_PADRAO.heroSub;
+      document.getElementById("editor-inicio-hero")?.classList.remove("open");
+      registrarLog("Cabeçalho da página Início editado pela gestão", null, "info-edit");
+      salvarInicioConteudo();
+      showToast("Painel inicial atualizado!");
+    }
+
+    function salvarEditorCartilha() {
+      if (!adminLiberado) return;
+      const parseLinhas = id => document.getElementById(id).value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      inicioConteudo.cartilhaTitulo = document.getElementById("editCartilhaTitulo").value.trim() || INICIO_CONTEUDO_PADRAO.cartilhaTitulo;
+      inicioConteudo.cartilhaLead = document.getElementById("editCartilhaLead").value.trim() || INICIO_CONTEUDO_PADRAO.cartilhaLead;
+      inicioConteudo.cartilhaDefinicao = document.getElementById("editCartilhaDefinicao").value.trim() || INICIO_CONTEUDO_PADRAO.cartilhaDefinicao;
+      inicioConteudo.cartilhaConsentimento = parseLinhas("editCartilhaConsentimento");
+      inicioConteudo.cartilhaProibidos = parseLinhas("editCartilhaProibidos");
+      inicioConteudo.cartilhaDenuncia = parseLinhas("editCartilhaDenuncia");
+      inicioConteudo.cartilhaEndTitulo = document.getElementById("editCartilhaEndTitulo").value.trim() || INICIO_CONTEUDO_PADRAO.cartilhaEndTitulo;
+      inicioConteudo.cartilhaEndSub = document.getElementById("editCartilhaEndSub").value.trim() || INICIO_CONTEUDO_PADRAO.cartilhaEndSub;
+
+      document.getElementById("editor-inicio-cartilha")?.classList.remove("open");
+      registrarLog("Cartilha Anti-Assédio do Início editada pela gestão", null, "info-edit");
+      salvarInicioConteudo();
+      showToast("Cartilha salva!");
+    }
+
+    function salvarEditorListaSimples(bloco) {
+      if (!adminLiberado) return;
+      const parseLinhas = id => document.getElementById(id).value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (bloco === "siglas") {
+        inicioConteudo.siglasTitulo = document.getElementById("editSiglasTitulo").value.trim() || INICIO_CONTEUDO_PADRAO.siglasTitulo;
+        inicioConteudo.siglasItens = parseLinhas("editSiglasItens");
+        registrarLog("Seção Siglas do Início editada pela gestão", null, "info-edit");
+      } else if (bloco === "turnos") {
+        inicioConteudo.turnosTitulo = document.getElementById("editTurnosTitulo").value.trim() || INICIO_CONTEUDO_PADRAO.turnosTitulo;
+        inicioConteudo.turnosItens = parseLinhas("editTurnosItens");
+        registrarLog("Seção Turnos & Operação do Início editada pela gestão", null, "info-edit");
+      } else if (bloco === "md") {
+        inicioConteudo.mdTitulo = document.getElementById("editMdTitulo").value.trim() || INICIO_CONTEUDO_PADRAO.mdTitulo;
+        inicioConteudo.mdItens = parseLinhas("editMdItens");
+        registrarLog("Código Disciplinar (MD) do Início editado pela gestão", null, "info-edit");
+      }
+
+      document.getElementById(`editor-inicio-${bloco}`)?.classList.remove("open");
+      salvarInicioConteudo();
+      showToast("Seção atualizada!");
+    }
+
+    function restaurarPadraoInicio(bloco) {
+      if (!adminLiberado) return;
+      if (bloco === "hero") {
+        inicioConteudo.heroBadge = INICIO_CONTEUDO_PADRAO.heroBadge;
+        inicioConteudo.heroTitulo = INICIO_CONTEUDO_PADRAO.heroTitulo;
+        inicioConteudo.heroSub = INICIO_CONTEUDO_PADRAO.heroSub;
+      } else if (bloco === "cartilha") {
+        inicioConteudo.cartilhaTitulo = INICIO_CONTEUDO_PADRAO.cartilhaTitulo;
+        inicioConteudo.cartilhaLead = INICIO_CONTEUDO_PADRAO.cartilhaLead;
+        inicioConteudo.cartilhaDefinicao = INICIO_CONTEUDO_PADRAO.cartilhaDefinicao;
+        inicioConteudo.cartilhaConsentimento = [...INICIO_CONTEUDO_PADRAO.cartilhaConsentimento];
+        inicioConteudo.cartilhaProibidos = [...INICIO_CONTEUDO_PADRAO.cartilhaProibidos];
+        inicioConteudo.cartilhaDenuncia = [...INICIO_CONTEUDO_PADRAO.cartilhaDenuncia];
+        inicioConteudo.cartilhaEndTitulo = INICIO_CONTEUDO_PADRAO.cartilhaEndTitulo;
+        inicioConteudo.cartilhaEndSub = INICIO_CONTEUDO_PADRAO.cartilhaEndSub;
+      } else if (bloco === "siglas") {
+        inicioConteudo.siglasTitulo = INICIO_CONTEUDO_PADRAO.siglasTitulo;
+        inicioConteudo.siglasItens = [...INICIO_CONTEUDO_PADRAO.siglasItens];
+      } else if (bloco === "turnos") {
+        inicioConteudo.turnosTitulo = INICIO_CONTEUDO_PADRAO.turnosTitulo;
+        inicioConteudo.turnosItens = [...INICIO_CONTEUDO_PADRAO.turnosItens];
+      } else if (bloco === "md") {
+        inicioConteudo.mdTitulo = INICIO_CONTEUDO_PADRAO.mdTitulo;
+        inicioConteudo.mdItens = [...INICIO_CONTEUDO_PADRAO.mdItens];
+      }
+      document.getElementById(`editor-inicio-${bloco}`)?.classList.remove("open");
+      salvarInicioConteudo();
+      showToast("Conteúdo padrão restaurado!");
+    }
+
+    /* ===================================================================== */
+    /* COMPRESSÃO, VISUALIZAÇÃO E GESTÃO DAS 2 FOTOS (HC E RG)               */
     /* ===================================================================== */
     function comprimirImagemDataURL(file, maxDim = 920, qualidade = 0.72) {
       return new Promise((resolve, reject) => {
@@ -2963,7 +3480,7 @@
         showToast("Nenhuma foto anexada para este documento.");
         return;
       }
-      document.getElementById("fotoViewerTitle").innerHTML = `<span>🪪</span> ${titulo}`;
+      document.getElementById("fotoViewerTitle").innerHTML = `<span>🪪</span> ${escaparHTML(titulo)}`;
       document.getElementById("fotoViewerSub").textContent = subtitulo || "Documento vinculado no cadastro do efetivo";
       document.getElementById("fotoViewerImg").src = src;
       const dl = document.getElementById("fotoViewerDownload");
@@ -3005,23 +3522,38 @@
       const m = membros.find(item => Number(item.id) === Number(membroId));
       if (!m) return;
       if (!adminLiberado && !m.avalAtualizacao) {
-        showToast("Peça o aval ao comando para atualizar documentos.");
+        showToast("Peça o aval ao comando ou ative o modo gestor.");
         return;
       }
       try {
         const dataUrl = await comprimirImagemDataURL(file);
         if (tipo === "hc") m.fotoHC = dataUrl;
         else m.fotoRG = dataUrl;
-        registrarLog(`${m.nome} atualizou a foto do ${tipo.toUpperCase()}`, m.id, "info-edit");
+        registrarLog(
+          `${adminLiberado ? "Gestão anexou/atualizou" : `${m.nome} atualizou`} a foto do ${tipo.toUpperCase()} de ${m.nome}`,
+          m.id,
+          "info-edit"
+        );
         salvarMembros();
-        showToast(`Foto do ${tipo.toUpperCase()} de ${m.nome} atualizada!`);
+        showToast(`Foto do ${tipo.toUpperCase()} de ${m.nome} salva!`);
       } catch (err) {
-        showToast(err.message || "Erro ao atualizar foto.");
+        showToast(err.message || "Erro ao carregar foto.");
       }
     }
 
+    function removerFotoMembro(membroId, tipo) {
+      if (!adminLiberado) return;
+      const m = membros.find(item => Number(item.id) === Number(membroId));
+      if (!m) return;
+      if (tipo === "hc") m.fotoHC = "";
+      else m.fotoRG = "";
+      registrarLog(`Gestão removeu a foto do ${tipo.toUpperCase()} de ${m.nome}`, m.id, "jaleco-down");
+      salvarMembros();
+      showToast(`Foto do ${tipo.toUpperCase()} removida.`);
+    }
+
     /* ===================================================================== */
-    /* SIST HP MACROS + ADIÇÃO ADMINISTRATIVA DE NOVOS CAMPOS               */
+    /* SIST HP MACROS + ADIÇÃO ADMINISTRATIVO DE NOVOS CAMPOS                */
     /* ===================================================================== */
     function resolverMarcadorTurnoMacro(turno, grupo) {
       const turnoLimpo = (turno || "").trim().toUpperCase();
@@ -3202,13 +3734,13 @@
         return `
           <div class="hp-macro-card ${meta.classe}">
             <div class="hp-macro-top">
-              <span class="hp-macro-title">${idx + 1}. ${meta.titulo}</span>
+              <span class="hp-macro-title">${idx + 1}. ${escaparHTML(meta.titulo)}</span>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span class="tag ${meta.custom ? "gold" : "blue"}">${meta.tipo}</span>
+                <span class="tag ${meta.custom ? "gold" : "blue"}">${escaparHTML(meta.tipo)}</span>
                 ${delBtn}
               </div>
             </div>
-            <div class="hp-macro-code" id="${domId}">${texto}</div>
+            <div class="hp-macro-code" id="${domId}">${escaparHTML(texto)}</div>
             <button type="button" class="btn-copy-macro" onclick="copiarMacroItem('${domId}', this)">COPIAR MACRO</button>
           </div>
         `;
@@ -3323,7 +3855,7 @@
       if (!box) return;
       box.innerHTML = turnos.map(t => `
         <span class="mini-pill">
-          <strong>${t}</strong>
+          <strong>${escaparHTML(t)}</strong>
           ${turnos.length > 1 ? `<button type="button" class="btn sm" style="padding:2px 7px; font-size:10.5px;" onclick="apagarTurno('${t.replace(/'/g, "\\'")}')">Apagar</button>` : ""}
         </span>
       `).join("");
@@ -3336,18 +3868,18 @@
       const atualFlt = fltTurno?.value || "";
 
       if (inTurno) {
-        inTurno.innerHTML = turnos.map(t => `<option value="${t}" ${t === atualIn ? "selected" : ""}>${t}</option>`).join("");
+        inTurno.innerHTML = turnos.map(t => `<option value="${escaparHTML(t)}" ${t === atualIn ? "selected" : ""}>${escaparHTML(t)}</option>`).join("");
       }
       if (fltTurno) {
         fltTurno.innerHTML = `<option value="">Todos os turnos</option>` +
-          turnos.map(t => `<option value="${t}" ${t === atualFlt ? "selected" : ""}>${t}</option>`).join("");
+          turnos.map(t => `<option value="${escaparHTML(t)}" ${t === atualFlt ? "selected" : ""}>${escaparHTML(t)}</option>`).join("");
       }
     }
 
     function opcoesFuncaoHTML(funcaoAtual, siglaMembro) {
       const atualNorm = normalizarFuncao(funcaoAtual, siglaMembro);
       const lista = funcoes.includes(atualNorm) ? funcoes : [atualNorm, ...funcoes];
-      return lista.map(f => `<option value="${f}" ${f === atualNorm ? "selected" : ""}>${f}</option>`).join("");
+      return lista.map(f => `<option value="${escaparHTML(f)}" ${f === atualNorm ? "selected" : ""}>${escaparHTML(f)}</option>`).join("");
     }
 
     function refreshFuncoesSelects() {
@@ -3356,7 +3888,7 @@
 
       if (sel) {
         const atual = sel.value || funcoes[0];
-        sel.innerHTML = funcoes.map((f, idx) => `<option value="${idx}" ${String(idx) === String(atual) ? "selected" : ""}>${f}</option>`).join("");
+        sel.innerHTML = funcoes.map((f, idx) => `<option value="${idx}" ${String(idx) === String(atual) ? "selected" : ""}>${escaparHTML(f)}</option>`).join("");
       }
 
       if (fltFunc) {
@@ -3373,7 +3905,7 @@
           <option value="Instrutor Prático" ${atualFlt === "Instrutor Prático" ? "selected" : ""}>Instrutor Prático</option>
           <option value="SAMU" ${atualFlt === "SAMU" ? "selected" : ""}>SAMU</option>
           <option value="Alto Comando" ${atualFlt === "Alto Comando" ? "selected" : ""}>Alto Comando (Sub Chefe & Médico Chefe)</option>
-          ${extras.map(f => `<option value="${f}" ${atualFlt === f ? "selected" : ""}>${f}</option>`).join("")}
+          ${extras.map(f => `<option value="${escaparHTML(f)}" ${atualFlt === f ? "selected" : ""}>${escaparHTML(f)}</option>`).join("")}
         `;
       }
     }
@@ -3584,9 +4116,9 @@
 
       listEl.innerHTML = logsGestao.map(l => `
         <li class="log-entry ${l.tipo || "padrao"}">
-          <span class="log-main">${l.texto}</span>
+          <span class="log-main">${escaparHTML(l.texto)}</span>
           <div class="log-meta">
-            <span>${l.dataHora}</span>
+            <span>${escaparHTML(l.dataHora)}</span>
             ${l.membroId ? `<span class="id-chip">ID #${l.membroId}</span>` : ""}
           </div>
         </li>
@@ -3614,6 +4146,7 @@
     function onCrownClick() {
       if (adminLiberado) {
         adminLiberado = false;
+        document.querySelectorAll(".inicio-editor-panel.open").forEach(el => el.classList.remove("open"));
         syncAdminState();
         showToast("Modo consulta ativado!");
         return;
@@ -4134,15 +4667,15 @@
           <div class="solicitacao-item">
             <div class="solicitacao-topo">
               <span class="patente-badge">${normalizarPatente(s.sigla)}</span>
-              <strong style="font-size:15px; color:#fff;">${s.nome}</strong>
-              <span style="font-size:12px; color:#c7d2fe;">${normalizarAt(s.discord)}</span>
-              <span class="meta-banner meta-turno">${s.turno}</span>
+              <strong style="font-size:15px; color:#fff;">${escaparHTML(s.nome)}</strong>
+              <span style="font-size:12px; color:#c7d2fe;">${escaparHTML(normalizarAt(s.discord))}</span>
+              <span class="meta-banner meta-turno">${escaparHTML(s.turno)}</span>
             </div>
             <div class="solicitacao-meta">
-              <span class="inst-pill ok">HC: ${s.temHC || "Sim"}</span>
+              <span class="inst-pill ok">HC: ${escaparHTML(s.temHC || "Sim")}</span>
               <span class="inst-pill ok">Idade: ${s.idade || 16}+</span>
-              <span class="inst-pill ${s.instrucaoTeorica === "Sim" ? "ok" : "no"}">Teórica: ${s.instrucaoTeorica}</span>
-              <span class="inst-pill ${s.instrucaoPratica === "Sim" ? "ok" : "no"}">Prática: ${s.instrucaoPratica}</span>
+              <span class="inst-pill ${s.instrucaoTeorica === "Sim" ? "ok" : "no"}">Teórica: ${escaparHTML(s.instrucaoTeorica)}</span>
+              <span class="inst-pill ${s.instrucaoPratica === "Sim" ? "ok" : "no"}">Prática: ${escaparHTML(s.instrucaoPratica)}</span>
               <span class="inst-pill ${docsCompletos ? "ok" : "no"}">Fotos: ${docsCompletos ? "2/2 (HC + RG)" : "Incompleto"}</span>
             </div>
 
@@ -4157,7 +4690,7 @@
                 ${PATENTES.map(p => `<option value="${p.sigla}" ${normalizarPatente(s.sigla) === p.sigla ? "selected" : ""}>${p.sigla}</option>`).join("")}
               </select>
               <select class="role-select-inline" aria-label="Turno na aprovação" onchange="atualizarCampoSolicitacao(${s.id}, 'turno', this.value)">
-                ${turnos.map(t => `<option value="${t}" ${s.turno === t ? "selected" : ""}>${t}</option>`).join("")}
+                ${turnos.map(t => `<option value="${escaparHTML(t)}" ${s.turno === t ? "selected" : ""}>${escaparHTML(t)}</option>`).join("")}
               </select>
             </div>
 
@@ -4358,11 +4891,11 @@
         <div class="solicitacao-item ferias">
           <div class="solicitacao-topo">
             <span class="patente-badge">${normalizarPatente(s.sigla)}</span>
-            <strong style="font-size:15px; color:#fff;">${s.nome}</strong>
+            <strong style="font-size:15px; color:#fff;">${escaparHTML(s.nome)}</strong>
             <span class="id-chip">ID #${s.membroId}</span>
-            <span class="tag blue">${s.duracao}</span>
+            <span class="tag blue">${escaparHTML(s.duracao)}</span>
           </div>
-          <div class="solicitacao-motivo"><strong>Motivo:</strong> ${s.motivo}</div>
+          <div class="solicitacao-motivo"><strong>Motivo:</strong> ${escaparHTML(s.motivo)}</div>
           <div class="solicitacao-btns">
             <button type="button" class="btn green sm" style="flex:1;" onclick="darFerias(${s.id})">Dar Férias</button>
             <button type="button" class="btn sm" style="flex:1;" onclick="recusarFerias(${s.id})">Não</button>
@@ -4390,19 +4923,19 @@
           <div class="ferias-card">
             <div class="solicitacao-topo">
               <span class="patente-badge">${normalizarPatente(f.sigla)}</span>
-              <strong style="font-size:15.5px; color:#fff;">${f.nome}</strong>
+              <strong style="font-size:15.5px; color:#fff;">${escaparHTML(f.nome)}</strong>
               <span class="id-chip admin-only">ID #${f.id}</span>
-              <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
+              <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at.replace(/'/g, "\\'")}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
                 ${DISCORD_ICON_SVG}
               </button>
-              <span class="tag blue">${f.duracao}</span>
+              <span class="tag blue">${escaparHTML(f.duracao)}</span>
             </div>
             <div class="solicitacao-meta">
-              ${f.turno ? `<span class="meta-banner meta-turno">${f.turno}</span>` : ""}
-              <span class="meta-banner meta-funcao">Função: ${funcExibicao}</span>
+              ${f.turno ? `<span class="meta-banner meta-turno">${escaparHTML(f.turno)}</span>` : ""}
+              <span class="meta-banner meta-funcao">Função: ${escaparHTML(funcExibicao)}</span>
               <span id="ferias-timer-${f.id}" class="countdown-badge">${formatarContador00(Number(f.fimEm) - agora)}</span>
             </div>
-            <div class="solicitacao-motivo"><strong>Motivo:</strong> ${f.motivo}</div>
+            <div class="solicitacao-motivo"><strong>Motivo:</strong> ${escaparHTML(f.motivo)}</div>
             ${adminLiberado ? `<button type="button" class="btn sec sm" onclick="devolverDoFerias(${f.id})">Encerrar Férias Agora</button>` : ""}
           </div>
         `;
@@ -4519,13 +5052,13 @@
           <div class="solicitacao-item saida">
             <div class="solicitacao-topo">
               <span class="patente-badge">${info.sigla}</span>
-              <strong style="font-size:15px; color:#fff;">${info.nome}</strong>
+              <strong style="font-size:15px; color:#fff;">${escaparHTML(info.nome)}</strong>
               <span class="id-chip">ID #${info.membroId}</span>
-              <span style="font-size:12px; color:#c7d2fe;">${info.discord}</span>
-              ${info.turno ? `<span class="meta-banner meta-turno">${info.turno}</span>` : ""}
-              <span class="tag blue">${info.funcao}</span>
+              <span style="font-size:12px; color:#c7d2fe;">${escaparHTML(info.discord)}</span>
+              ${info.turno ? `<span class="meta-banner meta-turno">${escaparHTML(info.turno)}</span>` : ""}
+              <span class="tag blue">${escaparHTML(info.funcao)}</span>
             </div>
-            <div class="solicitacao-motivo"><strong>Motivo:</strong> ${d.motivo}</div>
+            <div class="solicitacao-motivo"><strong>Motivo:</strong> ${escaparHTML(d.motivo)}</div>
             <div class="solicitacao-btns">
               <button type="button" class="btn green sm" style="flex:1;" onclick="aprovarDesligamento(${d.id})">Aprovar Desligamento</button>
               <button type="button" class="btn sm" style="flex:1;" onclick="recusarDesligamento(${d.id})">Recusar</button>
@@ -4694,7 +5227,9 @@
       return desc || "efetivo";
     }
 
-    /* GERADOR DE PLANILHA CSV/EXCEL DO EFETIVO FILTRADO */
+    /* ===================================================================== */
+    /* PLANILHA EXCEL/CSV ORGANIZADA POR SEÇÕES, RESUMO E HIERARQUIA         */
+    /* ===================================================================== */
     function gerarPlanilhaEfetivo() {
       const lista = getFiltrados();
       if (!lista.length) {
@@ -4703,9 +5238,76 @@
       }
 
       const escaparCSV = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
-      const cabecalho = [
+      const row = arr => arr.map(escaparCSV).join(";");
+      const agora = new Date().toLocaleString("pt-BR");
+
+      const altoComando = membros
+        .filter(m => isComandoAltoEscalao(m))
+        .sort((a, b) => indicePatente(b.sigla) - indicePatente(a.sigla));
+
+      const ordenados = [...lista].sort((a, b) => {
+        const diffPat = indicePatente(b.sigla) - indicePatente(a.sigla);
+        if (diffPat !== 0) return diffPat;
+        return a.nome.localeCompare(b.nome, "pt-BR");
+      });
+
+      const linhas = [];
+
+      // 1. CABEÇALHO DO RELATÓRIO
+      linhas.push(row(["HOSPITAL DE MESA • PLANILHA ORGANIZADA DO EFETIVO"]));
+      linhas.push(row(["Aliança Médica • One State RP", `Gerado em: ${agora}`, `Filtro: ${getDescricaoFiltroAtivo()}`]));
+      linhas.push("");
+
+      // 2. RESUMO EXECUTIVO
+      const totalTeoricaOk = ordenados.filter(m => m.instrucaoTeorica).length;
+      const totalPraticaOk = ordenados.filter(m => m.instrucaoPratica).length;
+      const totalDocsOk = ordenados.filter(m => m.fotoHC && m.fotoRG).length;
+
+      linhas.push(row(["1. RESUMO EXECUTIVO"]));
+      linhas.push(row(["Indicador", "Quantidade", "Observação"]));
+      linhas.push(row(["Total do Efetivo Filtrado", ordenados.length, "Membros listados na tabela principal"]));
+      linhas.push(row(["Alto Comando Ativo", altoComando.length, "Médico-Chefe e Sub-Chefes"]));
+      linhas.push(row(["Instrução Teórica Concluída", `${totalTeoricaOk} / ${ordenados.length}`, "Status verde no sistema"]));
+      linhas.push(row(["Instrução Prática Concluída", `${totalPraticaOk} / ${ordenados.length}`, "Status verde no sistema"]));
+      linhas.push(row(["Documentação Completa (HC + RG)", `${totalDocsOk} / ${ordenados.length}`, "2 fotos anexadas"]));
+      linhas.push("");
+
+      // 3. DISTRIBUIÇÃO POR TURNO
+      linhas.push(row(["2. DISTRIBUIÇÃO POR TURNO"]));
+      linhas.push(row(["Turno", "Efetivo no Turno", "Líder(es) de Turno"]));
+      turnos.forEach(t => {
+        const doTurno = ordenados.filter(m => !isComandoAltoEscalao(m) && m.turno === t);
+        const lideres = doTurno
+          .filter(m => normalizarFuncao(m.funcao, m.sigla) === "Lider de Turno")
+          .map(m => m.nome)
+          .join(", ") || "Não definido";
+        linhas.push(row([t, doTurno.length, lideres]));
+      });
+      linhas.push("");
+
+      // 4. ALTO COMANDO
+      linhas.push(row(["3. ALTO COMANDO"]));
+      linhas.push(row(["ID", "Patente", "Cargo Completo", "Nome", "Discord", "Foto HC", "Foto RG"]));
+      altoComando.forEach(c => {
+        linhas.push(row([
+          `#${c.id}`,
+          normalizarPatente(c.sigla),
+          nomeCompletoPatente(c.sigla),
+          c.nome,
+          normalizarAt(c.discord),
+          c.fotoHC ? "OK (Anexada)" : "Pendente",
+          c.fotoRG ? "OK (Anexada)" : "Pendente"
+        ]));
+      });
+      linhas.push("");
+
+      // 5. ESCALA GERAL DO EFETIVO (ORDENADA POR PATENTE E NOME)
+      linhas.push(row(["4. ESCALA GERAL DO EFETIVO (ORDENADA POR HIERARQUIA)"]));
+      linhas.push(row([
+        "Nº",
         "ID",
         "Patente",
+        "Cargo Completo",
         "Nome",
         "Discord",
         "Turno",
@@ -4714,37 +5316,40 @@
         "Instrução Prática",
         "Foto HC",
         "Foto RG"
-      ];
+      ]));
 
-      const linhas = lista.map(m => [
-        m.id,
-        normalizarPatente(m.sigla),
-        m.nome,
-        normalizarAt(m.discord),
-        isComandoAltoEscalao(m) ? "Alto Comando" : (m.turno || "—"),
-        normalizarFuncao(m.funcao, m.sigla),
-        m.instrucaoTeorica ? "Feita" : "Pendente",
-        m.instrucaoPratica ? "Feita" : "Pendente",
-        m.fotoHC ? "Anexada" : "Pendente",
-        m.fotoRG ? "Anexada" : "Pendente"
-      ]);
+      ordenados.forEach((m, idx) => {
+        linhas.push(row([
+          idx + 1,
+          `#${m.id}`,
+          normalizarPatente(m.sigla),
+          nomeCompletoPatente(m.sigla),
+          m.nome,
+          normalizarAt(m.discord),
+          isComandoAltoEscalao(m) ? "Alto Comando" : (m.turno || "Sem turno"),
+          normalizarFuncao(m.funcao, m.sigla),
+          m.instrucaoTeorica ? "Concluída" : "Pendente",
+          m.instrucaoPratica ? "Concluída" : "Pendente",
+          m.fotoHC ? "Anexada" : "Pendente",
+          m.fotoRG ? "Anexada" : "Pendente"
+        ]));
+      });
 
-      const conteudoCSV = "\uFEFF" + [
-        cabecalho.map(escaparCSV).join(";"),
-        ...linhas.map(row => row.map(escaparCSV).join(";"))
-      ].join("\r\n");
-
-      const blob = new Blob([conteudoCSV], { type: "text/csv;charset=utf-8;" });
+      const csvConteudo = "\uFEFF" + linhas.join("\r\n");
+      const blob = new Blob([csvConteudo], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `planilha-efetivo-${gerarSlugFiltro()}.csv`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast(`Planilha gerada com ${lista.length} membro(s)!`);
+      const a = document.createElement("a");
+      const dataSlug = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `planilha-organizada-hp-${gerarSlugFiltro()}-${dataSlug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Planilha organizada baixada (${ordenados.length} membros)!`);
     }
 
-    /* EXPORTAR PNG DO FILTRO ATUAL */
+    /* GERAR PNG DA LISTA DO FILTRO ATUAL */
     function exportarFiltroPNG() {
       const lista = getFiltrados();
       if (!lista.length) {
@@ -4752,22 +5357,22 @@
         return;
       }
 
-      const filtroLabel = getDescricaoFiltroAtivo();
+      const tituloFiltro = getDescricaoFiltroAtivo();
       const agora = new Date().toLocaleString("pt-BR");
 
       const largura = 900;
       const topoAltura = 128;
-      const linhaAltura = 46;
-      const rodapeAltura = 44;
-      const altura = topoAltura + (lista.length * linhaAltura) + rodapeAltura;
+      const linhaAltura = 44;
+      const rodapeAltura = 46;
+      const alturaTotal = topoAltura + (lista.length * linhaAltura) + rodapeAltura;
 
       const canvas = document.createElement("canvas");
       canvas.width = largura;
-      canvas.height = altura;
+      canvas.height = alturaTotal;
       const ctx = canvas.getContext("2d");
 
       ctx.fillStyle = "#080c14";
-      ctx.fillRect(0, 0, largura, altura);
+      ctx.fillRect(0, 0, largura, alturaTotal);
 
       ctx.fillStyle = "#111827";
       ctx.fillRect(20, 18, largura - 40, topoAltura - 28);
@@ -4777,349 +5382,211 @@
 
       ctx.fillStyle = "#fef3c7";
       ctx.font = "900 22px sans-serif";
-      ctx.fillText("HOSPITAL DE MESA • RELATÓRIO DE EFETIVO", 38, 52);
+      ctx.fillText("HOSPITAL DE MESA • ESCALA DO EFETIVO", 38, 52);
 
       ctx.fillStyle = "#fbbf24";
       ctx.font = "700 14px sans-serif";
-      ctx.fillText(`Filtro: ${filtroLabel}  |  Total: ${lista.length}`, 38, 80);
+      ctx.fillText(`Filtro: ${tituloFiltro}  |  Total: ${lista.length}`, 38, 82);
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 12px sans-serif";
-      ctx.fillText(`Gerado em: ${agora}`, 38, 102);
+      lista.forEach((m, idx) => {
+        const y = topoAltura + (idx * linhaAltura);
+        const pat = normalizarPatente(m.sigla);
+        const func = normalizarFuncao(m.funcao, pat);
+        const dc = normalizarAt(m.discord);
+        const turnoTxt = isComandoAltoEscalao(pat) ? "ALTO COMANDO" : (m.turno || "—");
 
-      lista.forEach((m, index) => {
-        const y = topoAltura + (index * linhaAltura);
-        ctx.fillStyle = index % 2 === 0 ? "#131c2e" : "#0f172a";
-        ctx.fillRect(20, y, largura - 40, linhaAltura - 6);
+        ctx.fillStyle = idx % 2 === 0 ? "#131c2e" : "#0f172a";
+        ctx.fillRect(20, y, largura - 40, linhaAltura - 4);
+
         ctx.strokeStyle = "#2a3a58";
         ctx.lineWidth = 1;
-        ctx.strokeRect(20, y, largura - 40, linhaAltura - 6);
+        ctx.strokeRect(20, y, largura - 40, linhaAltura - 4);
 
-        const rotuloPat = normalizarPatente(m.sigla);
-        ctx.fillStyle = "#fca5a5";
-        ctx.font = "800 13px sans-serif";
-        ctx.fillText(`[${rotuloPat}]`, 36, y + 24);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(28, y + 7, 118, 26);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 11.5px sans-serif";
+        ctx.fillText(pat, 35, y + 24);
 
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 14px sans-serif";
-        ctx.fillText(m.nome, 155, y + 24);
+        ctx.font = "800 14.5px sans-serif";
+        ctx.fillText(m.nome, 158, y + 25);
 
         ctx.fillStyle = "#c7d2fe";
-        ctx.font = "700 12.5px sans-serif";
-        ctx.fillText(normalizarAt(m.discord), 430, y + 24);
+        ctx.font = "600 13px sans-serif";
+        ctx.fillText(dc, 385, y + 25);
 
-        ctx.fillStyle = "#bae6fd";
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 12.5px sans-serif";
+        ctx.fillText(turnoTxt, 575, y + 25);
+
+        ctx.fillStyle = func === "Lider de Turno" ? "#fde68a" : "#86efac";
         ctx.font = "800 12.5px sans-serif";
-        const funcLabel = normalizarFuncao(m.funcao, m.sigla);
-        const infoExtra = isComandoAltoEscalao(m)
-          ? `${funcLabel}`
-          : `${m.turno} • ${funcLabel}`;
-        ctx.fillText(infoExtra, 650, y + 24);
+        ctx.fillText(func, 710, y + 25);
       });
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "700 12px sans-serif";
-      ctx.fillText("Aliança Médica • One State RP", 38, altura - 16);
+      ctx.fillText(`Aliança Médica • One State RP • Gerado em ${agora}`, 38, alturaTotal - 16);
 
       const link = document.createElement("a");
-      link.download = `efetivo-${gerarSlugFiltro()}.png`;
+      link.download = `escala-hp-${gerarSlugFiltro()}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-      showToast("PNG do filtro gerado!");
+      showToast(`PNG gerado (${lista.length} membros)!`);
     }
 
     function copiarDiscord(dc) {
-      const at = normalizarAt(dc);
-      copiarTexto(at, at);
+      copiarTexto(normalizarAt(dc), `${normalizarAt(dc)} copiado!`);
     }
 
-    /* COPIAR TODOS OS @ DO DISCORD DO EFETIVO FILTRADO */
     function copiarTodosDiscords() {
       const lista = getFiltrados();
       if (!lista.length) {
-        showToast("Nenhum membro no filtro para copiar Discord.");
+        showToast("Nenhum membro no filtro para copiar os @.");
         return;
       }
-      const unicos = Array.from(new Set(lista.map(m => normalizarAt(m.discord))));
-      copiarTexto(unicos.join("\n"), `${unicos.length} @ do Discord copiado(s)!`);
-    }
-
-    function copiarUm(id) {
-      const m = membros.find(x => x.id === id);
-      if (!m) return;
-      copiarTexto(formatarLinha(m), "Copiado!");
+      const unicos = [];
+      const vistos = new Set();
+      lista.forEach(m => {
+        const at = normalizarAt(m.discord);
+        const chave = at.toLowerCase();
+        if (!vistos.has(chave)) {
+          vistos.add(chave);
+          unicos.push(at);
+        }
+      });
+      copiarTexto(unicos.join(" "), `${unicos.length} @ do Discord copiados!`);
     }
 
     function copiarTodosFiltrados() {
+      if (!adminLiberado) return;
       const lista = getFiltrados();
-      if (!lista.length) return;
-      const texto = lista.map(formatarLinha).join("\n");
-      copiarTexto(texto, `${lista.length} linha(s) copiada(s)!`);
-    }
-
-    function renderInstrucoesBadgesHTML(m) {
-      const teoricaOk = Boolean(m.instrucaoTeorica);
-      const praticaOk = Boolean(m.instrucaoPratica);
-
-      return `
-        <span class="instrucao-status-pill ${teoricaOk ? "feita" : "nao-feita"}" title="${teoricaOk ? "Instrução Teórica realizada" : "Instrução Teórica pendente"}">
-          <span class="instrucao-dot"></span>Teórica
-        </span>
-        <span class="instrucao-status-pill ${praticaOk ? "feita" : "nao-feita"}" title="${praticaOk ? "Instrução Prática realizada" : "Instrução Prática pendente"}">
-          <span class="instrucao-dot"></span>Prática
-        </span>
-      `;
-    }
-
-    function renderDocumentosBadgesHTML(m) {
-      const temHC = Boolean(m.fotoHC);
-      const temRG = Boolean(m.fotoRG);
-
-      return `
-        <button type="button" class="btn ${temHC ? "blue" : "sec"} sm" onclick="abrirDocMembro(${m.id}, 'hc')" title="${temHC ? "Visualizar foto do HC" : "Sem foto do HC anexada"}">
-          ${temHC ? "🪪 Foto HC" : "🪪 HC (Pendente)"}
-        </button>
-        <button type="button" class="btn ${temRG ? "blue" : "sec"} sm" onclick="abrirDocMembro(${m.id}, 'rg')" title="${temRG ? "Visualizar foto do RG" : "Sem foto do RG anexada"}">
-          ${temRG ? "📄 Foto RG" : "📄 RG (Pendente)"}
-        </button>
-      `;
-    }
-
-    function renderPerfilFuncaoHTML(m) {
-      const funcAtual = normalizarFuncao(m.funcao, m.sigla);
-      const isLeader = funcAtual === "Lider de Turno" || funcAtual === FUNCAO_ALTO_COMANDO || isComandoAltoEscalao(m);
-
-      return `
-        <div class="perfil-funcao-box">
-          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-            <span class="perfil-funcao-label">Função no Efetivo:</span>
-            <span class="meta-banner meta-funcao ${isLeader ? "lider" : ""}">${funcAtual}</span>
-          </div>
-          <div class="admin-only" style="display:inline-flex; align-items:center; gap:6px;">
-            <label for="func-membro-${m.id}" style="margin:0; font-size:11px; color:var(--gold-soft);">Definir função:</label>
-            <select id="func-membro-${m.id}" class="role-select-inline" aria-label="Definir função do membro" onchange="alterarFuncao(${m.id}, this.value)">
-              ${opcoesFuncaoHTML(funcAtual, m.sigla)}
-            </select>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderEditBoxHTML(m) {
-      const isOpen = editoresAbertos.has(m.id) && (m.avalAtualizacao || adminLiberado);
-      const patAtual = normalizarPatente(m.sigla);
-      const funcAtual = normalizarFuncao(m.funcao, patAtual);
-      const ocultarTurno = isComandoAltoEscalao(patAtual);
-      const listaTurnosEdit = turnos.includes(m.turno) || !m.turno ? turnos : [m.turno, ...turnos];
-
-      return `
-        <div class="member-edit-box ${isOpen ? "open" : ""}">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-            <strong style="font-size:12px; color:#86efac;">Editar Informações</strong>
-            <span class="aval-pill ok">ID #${m.id}</span>
-          </div>
-
-          <div class="form-grid">
-            <div>
-              <label>Nome</label>
-              <input type="text" id="edit-nome-${m.id}" value="${m.nome.replace(/"/g, "&quot;")}" />
-            </div>
-            <div>
-              <label>@ Discord</label>
-              <input type="text" id="edit-dc-${m.id}" value="${normalizarAt(m.discord).replace(/"/g, "&quot;")}" />
-            </div>
-            <div>
-              <label>Patente</label>
-              <select id="edit-pat-${m.id}">
-                ${PATENTES.map(p => `<option value="${p.sigla}" ${patAtual === p.sigla ? "selected" : ""}>${p.sigla} — ${p.nome}</option>`).join("")}
-              </select>
-            </div>
-            ${ocultarTurno ? "" : `
-            <div>
-              <label>Turno</label>
-              <select id="edit-turno-${m.id}">
-                ${listaTurnosEdit.map(t => `<option value="${t}" ${m.turno === t ? "selected" : ""}>${t}</option>`).join("")}
-              </select>
-            </div>
-            `}
-            <div>
-              <label>Atualizar Foto HC</label>
-              <input type="file" accept="image/*" onchange="atualizarFotoMembroInput(event, ${m.id}, 'hc')" />
-            </div>
-            <div>
-              <label>Atualizar Foto RG</label>
-              <input type="file" accept="image/*" onchange="atualizarFotoMembroInput(event, ${m.id}, 'rg')" />
-            </div>
-          </div>
-
-          <div class="admin-only" style="margin-top:8px;">
-            <label>Função (Gestão)</label>
-            <select id="edit-func-${m.id}">
-              ${opcoesFuncaoHTML(funcAtual, patAtual)}
-            </select>
-          </div>
-
-          <button type="button" class="btn gold sm" style="width:100%; margin-top:10px;" onclick="salvarEdicaoMembro(${m.id})">
-            Salvar Alterações
-          </button>
-        </div>
-      `;
-    }
-
-    function renderActionsHTML(m) {
-      const avalOk = Boolean(m.avalAtualizacao);
-      const teoricaOk = Boolean(m.instrucaoTeorica);
-      const praticaOk = Boolean(m.instrucaoPratica);
-
-      return `
-        <div class="member-actions">
-          <button type="button" class="btn play-btn" onclick="openIdEdicaoModal(${m.id})" title="Inserir ID de 4 algarismos para editar" aria-label="Inserir ID de 4 algarismos para editar">▶️</button>
-          <button type="button" class="btn ${teoricaOk ? "inst-toggle-ok" : "inst-toggle-no"} sm admin-only" onclick="alternarInstrucaoMembro(${m.id}, 'teorica')" title="Alternar status da Instrução Teórica">
-            Teórica: ${teoricaOk ? "Feita" : "Pendente"}
-          </button>
-          <button type="button" class="btn ${praticaOk ? "inst-toggle-ok" : "inst-toggle-no"} sm admin-only" onclick="alternarInstrucaoMembro(${m.id}, 'pratica')" title="Alternar status da Instrução Prática">
-            Prática: ${praticaOk ? "Feita" : "Pendente"}
-          </button>
-          <button type="button" class="btn ${avalOk ? "sec" : "green"} sm admin-only" onclick="alternarAvalAtualizacao(${m.id})">
-            ${avalOk ? `Tirar Aval (ID #${m.id})` : `Dar Aval (ID #${m.id})`}
-          </button>
-          <button type="button" class="btn gold icon-btn admin-only" onclick="copiarUm(${m.id})" title="Copiar linha completa" aria-label="Copiar linha completa">📋</button>
-          <button type="button" class="btn sec icon-btn admin-only" onclick="alterarPatente(${m.id}, 1)" title="Subir patente" aria-label="Subir patente">🔼</button>
-          <button type="button" class="btn sec icon-btn admin-only" onclick="alterarPatente(${m.id}, -1)" title="Descer patente" aria-label="Descer patente">🔽</button>
-          <button type="button" class="btn sm admin-only" onclick="removerMembro(${m.id})">Excluir</button>
-        </div>
-        ${renderEditBoxHTML(m)}
-      `;
-    }
-
-    function renderSlotComando(m, isChefe) {
-      if (!m) {
-        return `<div class="comando-vazio">${isChefe ? "Vaga MÉDICO-CHEFE disponível (0/1)" : "Vaga MED SUB CHEFE disponível"}</div>`;
+      if (!lista.length) {
+        showToast("Nenhum membro no filtro para copiar.");
+        return;
       }
-      const isExpanded = expandidos.has(m.id);
-      const at = normalizarAt(m.discord);
-      const funcAtual = normalizarFuncao(m.funcao, m.sigla);
-
-      return `
-        <div class="comando-slot ${isChefe ? "chefe" : ""} ${isExpanded ? "expanded" : ""}">
-          <button type="button" class="comando-trigger" onclick="toggleExpand(${m.id})" aria-expanded="${isExpanded}">
-            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px;">
-              <span class="comando-tag">${isChefe ? "MED CHEFE" : "MED SUB CHEFE"}</span>
-              <span class="comando-nome">${m.nome}</span>
-              <span class="funcao-inline-badge lider">${funcAtual}</span>
-            </div>
-            <span class="expand-caret">${isExpanded ? "▲" : "▼"}</span>
-          </button>
-
-          <div class="comando-detalhes">
-            <div class="member-line-2">
-              <span class="id-chip admin-only">ID #${m.id}</span>
-              <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
-                ${DISCORD_ICON_SVG}
-              </button>
-              ${renderInstrucoesBadgesHTML(m)}
-              ${renderDocumentosBadgesHTML(m)}
-              ${m.avalAtualizacao ? `<span class="aval-pill ok">Aval Liberado</span>` : ""}
-            </div>
-            ${renderPerfilFuncaoHTML(m)}
-            ${renderActionsHTML(m)}
-          </div>
-        </div>
-      `;
+      copiarTexto(lista.map(formatarLinha).join("\n"), `${lista.length} registros copiados!`);
     }
 
     function renderComandoExclusivo() {
-      const chefes = membros.filter(m => normalizarPatente(m.sigla) === "MÉDICO-CHEFE").slice(0, MAX_MEDICO_CHEFE);
-      const subs = membros.filter(m => normalizarPatente(m.sigla) === "MED SUB CHEFE").slice(0, MAX_MED_SUB_CHEFE);
       const box = document.getElementById("comandoExclusivoBox");
+      if (!box) return;
 
-      const linha1 = chefes.length
-        ? chefes.map(c => renderSlotComando(c, true)).join("")
-        : renderSlotComando(null, true);
+      const chefe = membros.find(m => normalizarPatente(m.sigla) === "MÉDICO-CHEFE");
+      const subs = membros.filter(m => normalizarPatente(m.sigla) === "MED SUB CHEFE").slice(0, MAX_MED_SUB_CHEFE);
 
-      const slotsSub = [];
-      for (let i = 0; i < MAX_MED_SUB_CHEFE; i++) {
-        slotsSub.push(renderSlotComando(subs[i] || null, false));
-      }
+      const renderSlot = (m, labelCargo, isChefe) => {
+        if (!m) {
+          return `<div class="comando-vazio"><strong>${labelCargo}</strong><br>Vaga disponível</div>`;
+        }
+        const aberto = expandidos.has(m.id);
+        const at = normalizarAt(m.discord);
+        return `
+          <div class="comando-slot ${isChefe ? "chefe" : ""} ${aberto ? "expanded" : ""}">
+            <button type="button" class="comando-trigger" onclick="toggleExpand(${m.id})" aria-expanded="${aberto}">
+              <div>
+                <span class="comando-tag">${labelCargo}</span>
+                <span class="comando-nome">${escaparHTML(m.nome)}</span>
+              </div>
+              <span class="expand-caret">${aberto ? "▲" : "▼"}</span>
+            </button>
+            <div class="comando-detalhes">
+              <div class="member-line-2" style="margin-bottom:0;">
+                <span class="id-chip admin-only">ID #${m.id}</span>
+                <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at.replace(/'/g, "\\'")}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
+                  ${DISCORD_ICON_SVG}
+                </button>
+                <span class="meta-banner meta-funcao lider">Função: ${FUNCAO_ALTO_COMANDO}</span>
+                <button type="button" class="btn play-btn" onclick="openIdEdicaoModal(${m.id})" title="Inserir ID do comando para editar">▶️ Editar com ID</button>
+                ${adminLiberado ? `<button type="button" class="btn sec sm" onclick="alterarPatente(${m.id}, -1)">- Jaleco</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const subSlots = [0, 1, 2].map(i => renderSlot(subs[i], "MED SUB CHEFE", false)).join("");
 
       box.innerHTML = `
-        <div class="comando-chefe-linha">${linha1}</div>
-        <div class="comando-sub-linha">${slotsSub.join("")}</div>
+        <div class="comando-chefe-linha">
+          ${renderSlot(chefe, "MÉDICO-CHEFE", true)}
+        </div>
+        <div class="comando-sub-linha">
+          ${subSlots}
+        </div>
       `;
     }
 
-    function renderHierarquiaTurno() {
-      const fTurno = document.getElementById("fltTurno").value;
+    function renderTurnoHierarquia(turnoSelecionado) {
       const box = document.getElementById("turnoHierarquiaBox");
-
-      if (!fTurno) {
+      if (!turnoSelecionado) {
         box.style.display = "none";
+        box.innerHTML = "";
         return;
       }
 
-      const doTurno = membros.filter(m => !isComandoAltoEscalao(m) && m.turno === fTurno);
-      const lideresTurno = doTurno.filter(m => normalizarFuncao(m.funcao, m.sigla) === "Lider de Turno");
-      const subLideres = doTurno.filter(m => normalizarFuncao(m.funcao, m.sigla) === "Sub Líder");
-      const auxiliares = doTurno.filter(m => normalizarFuncao(m.funcao, m.sigla) === "Auxiliar");
-      const medicos = doTurno.filter(m => {
-        const fn = normalizarFuncao(m.funcao, m.sigla);
-        return fn !== "Lider de Turno" && fn !== "Sub Líder" && fn !== "Auxiliar";
-      });
+      const doTurno = membros.filter(m => !isComandoAltoEscalao(m) && m.turno === turnoSelecionado);
+      const grupos = funcoes.map(fNome => ({
+        nome: fNome,
+        lista: doTurno.filter(m => normalizarFuncao(m.funcao, m.sigla) === fNome)
+      }));
 
-      const renderPills = (arr, vazio) => arr.length
-        ? `<div class="mini-pill-list">${arr.map(m => `<span class="mini-pill"><strong>${normalizarPatente(m.sigla)}</strong> ${m.nome}</span>`).join("")}</div>`
-        : `<p style="font-size:12px; color:var(--muted);">${vazio}</p>`;
+      const outros = doTurno.filter(m => !funcoes.includes(normalizarFuncao(m.funcao, m.sigla)));
+      if (outros.length) {
+        grupos.push({ nome: "Outras Funções", lista: outros });
+      }
+
+      const renderPills = (arr) => {
+        if (!arr.length) return `<span style="font-size:12px; color:var(--muted);">Nenhum membro atribuído.</span>`;
+        return `<div class="mini-pill-list">${arr.map(m =>
+          `<div class="mini-pill">
+            <span class="patente-badge">${normalizarPatente(m.sigla)}</span>
+            <strong>${escaparHTML(m.nome)}</strong>
+            <span class="id-chip admin-only">#${m.id}</span>
+          </div>`
+        ).join("")}</div>`;
+      };
 
       box.style.display = "block";
       box.innerHTML = `
         <div style="font-size:13px; font-weight:900; color:var(--gold-light); margin-bottom:8px;">
-          Escala do Turno: ${fTurno}
+          Organização do Turno: ${escaparHTML(turnoSelecionado)} (${doTurno.length} membros)
         </div>
-
-        <div class="role-group">
-          <div class="role-title">Lider de Turno</div>
-          ${renderPills(lideresTurno, "Nenhum Lider de Turno definido neste turno")}
-        </div>
-
-        <div class="role-group">
-          <div class="role-title">Sub Líder & Auxiliar</div>
-          ${renderPills([...subLideres, ...auxiliares], "Nenhum Sub Líder ou Auxiliar neste turno")}
-        </div>
-
-        <div class="role-group">
-          <div class="role-title">Médico (${medicos.length})</div>
-          ${renderPills(medicos, "Nenhum membro com função Médico neste turno")}
-        </div>
+        ${grupos.map(g => `
+          <div class="role-group">
+            <div class="role-title">${escaparHTML(g.nome)} (${g.lista.length})</div>
+            ${renderPills(g.lista)}
+          </div>
+        `).join("")}
       `;
     }
 
-    function renderPaginacao(totalItens) {
-      const pagBar = document.getElementById("paginacaoEfetivo");
-      if (!pagBar) return;
+    function renderPaginacao(totalItens, totalPaginas) {
+      const bar = document.getElementById("paginacaoEfetivo");
+      if (!bar) return;
 
-      const totalPaginas = Math.ceil(totalItens / POR_PAGINA);
-      if (totalPaginas <= 1) {
-        pagBar.style.display = "none";
-        pagBar.innerHTML = "";
+      if (totalItens <= POR_PAGINA) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
         return;
       }
 
-      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
-      const inicioIdx = (paginaAtual - 1) * POR_PAGINA + 1;
-      const fimIdx = Math.min(totalItens, paginaAtual * POR_PAGINA);
+      const inicio = (paginaAtual - 1) * POR_PAGINA + 1;
+      const fim = Math.min(paginaAtual * POR_PAGINA, totalItens);
 
-      let numsHtml = "";
+      let botoesPaginas = "";
       for (let p = 1; p <= totalPaginas; p++) {
-        numsHtml += `<button type="button" class="page-num-btn ${p === paginaAtual ? "active" : ""}" onclick="mudarPagina(${p})">${p}</button>`;
+        botoesPaginas += `<button type="button" class="page-num-btn ${p === paginaAtual ? "active" : ""}" onclick="mudarPagina(${p})">${p}</button>`;
       }
 
-      pagBar.style.display = "flex";
-      pagBar.innerHTML = `
-        <div class="pagination-info">Página ${paginaAtual} de ${totalPaginas} (${inicioIdx}–${fimIdx} de ${totalItens})</div>
+      bar.style.display = "flex";
+      bar.innerHTML = `
+        <span class="pagination-info">Mostrando ${inicio}–${fim} de ${totalItens} (Página ${paginaAtual}/${totalPaginas})</span>
         <div class="pagination-btns">
-          <button type="button" class="btn sec sm" ${paginaAtual === 1 ? "disabled" : ""} onclick="mudarPagina(${paginaAtual - 1})">◀ Anterior</button>
-          ${numsHtml}
-          <button type="button" class="btn sec sm" ${paginaAtual === totalPaginas ? "disabled" : ""} onclick="mudarPagina(${paginaAtual + 1})">Próxima ▶</button>
+          <button type="button" class="page-num-btn" ${paginaAtual <= 1 ? "disabled" : ""} onclick="mudarPagina(${paginaAtual - 1})">‹</button>
+          ${botoesPaginas}
+          <button type="button" class="page-num-btn" ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="mudarPagina(${paginaAtual + 1})">›</button>
         </div>
       `;
     }
@@ -5127,68 +5594,202 @@
     function renderMembros() {
       document.getElementById("topTotal").textContent = membros.length;
       renderComandoExclusivo();
-      renderHierarquiaTurno();
+
+      const fTurno = document.getElementById("fltTurno").value;
+      renderTurnoHierarquia(fTurno);
 
       const lista = getFiltrados();
       document.getElementById("filteredCount").textContent = lista.length;
-      const container = document.getElementById("listaMembros");
 
+      const totalPaginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+      if (paginaAtual > totalPaginas) {
+        paginaAtual = totalPaginas;
+      }
+
+      const inicioIdx = (paginaAtual - 1) * POR_PAGINA;
+      const paginados = lista.slice(inicioIdx, inicioIdx + POR_PAGINA);
+
+      const box = document.getElementById("listaMembros");
       if (!lista.length) {
-        container.innerHTML = `<p style="font-size:12.5px; color:var(--muted);">Nenhum membro encontrado com esses filtros.</p>`;
-        renderPaginacao(0);
+        box.innerHTML = `<p style="font-size:12.5px; color:var(--muted);">Nenhum membro encontrado com os filtros atuais.</p>`;
+        renderPaginacao(0, 1);
         return;
       }
 
-      const totalPaginas = Math.ceil(lista.length / POR_PAGINA);
-      if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
-      const inicio = (paginaAtual - 1) * POR_PAGINA;
-      const paginaItens = lista.slice(inicio, inicio + POR_PAGINA);
-
-      container.innerHTML = paginaItens.map(m => {
-        const funcAtual = normalizarFuncao(m.funcao, m.sigla);
-        const isLeader = funcAtual === "Lider de Turno" || funcAtual === FUNCAO_ALTO_COMANDO || isComandoAltoEscalao(m);
-        const isExpanded = expandidos.has(m.id);
+      box.innerHTML = paginados.map(m => {
+        const pat = normalizarPatente(m.sigla);
+        const ehAltoComando = isComandoAltoEscalao(pat);
+        const funcExibicao = ehAltoComando ? FUNCAO_ALTO_COMANDO : normalizarFuncao(m.funcao, pat);
+        const isLeader = funcExibicao === "Lider de Turno" || ehAltoComando;
+        const aberto = expandidos.has(m.id);
+        const editorAberto = editoresAbertos.has(m.id) && (adminLiberado || m.avalAtualizacao);
         const at = normalizarAt(m.discord);
-        const patExibicao = normalizarPatente(m.sigla);
+        const teoricaOk = Boolean(m.instrucaoTeorica);
+        const praticaOk = Boolean(m.instrucaoPratica);
+        const temHC = Boolean(m.fotoHC);
+        const temRG = Boolean(m.fotoRG);
 
         return `
-          <div class="member-row-item ${isLeader ? "is-leader" : ""} ${isExpanded ? "expanded" : ""}">
-            <button type="button" class="member-row-trigger" onclick="toggleExpand(${m.id})" aria-expanded="${isExpanded}">
+          <div class="member-row-item ${isLeader ? "is-leader" : ""} ${aberto ? "expanded" : ""}">
+            <button type="button" class="member-row-trigger" onclick="toggleExpand(${m.id})" aria-expanded="${aberto}">
               <div class="member-line-1">
-                <span class="patente-badge">${patExibicao}</span>
-                <span class="member-name-highlight">${m.nome}</span>
-                <span class="funcao-inline-badge ${isLeader ? "lider" : ""}">${funcAtual}</span>
-                <span class="id-chip admin-only">ID #${m.id}</span>
+                <span class="patente-badge">${pat}</span>
+                <span class="member-name-highlight">${escaparHTML(m.nome)}</span>
+                <span class="funcao-inline-badge ${isLeader ? "lider" : ""}">${escaparHTML(funcExibicao)}</span>
+                ${m.avalAtualizacao ? `<span class="aval-pill ok">Aval ativo</span>` : ""}
               </div>
-              <span class="expand-caret">${isExpanded ? "▲" : "▼"}</span>
+              <span class="expand-caret">${aberto ? "▲" : "▼"}</span>
             </button>
 
             <div class="member-details-panel">
               <div class="member-line-2">
-                <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
+                <span class="id-chip admin-only">ID #${m.id}</span>
+                <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at.replace(/'/g, "\\'")}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
                   ${DISCORD_ICON_SVG}
                 </button>
+                ${ehAltoComando ? "" : `<span class="meta-banner meta-turno">${escaparHTML(m.turno)}</span>`}
 
-                ${m.turno ? `<span class="meta-banner meta-turno">${m.turno}</span>` : `<span class="meta-banner meta-turno">Alto Comando</span>`}
-                ${renderInstrucoesBadgesHTML(m)}
-                ${renderDocumentosBadgesHTML(m)}
-                ${m.avalAtualizacao ? `<span class="aval-pill ok">Aval Liberado</span>` : ""}
+                <!-- INDICADORES DE INSTRUÇÃO TEÓRICA E PRÁTICA -->
+                <span class="instrucao-status-pill ${teoricaOk ? "feita" : "nao-feita"}">
+                  <span class="instrucao-dot"></span>
+                  <span>Teórica: ${teoricaOk ? "Feita" : "Não feita"}</span>
+                </span>
+                <span class="instrucao-status-pill ${praticaOk ? "feita" : "nao-feita"}">
+                  <span class="instrucao-dot"></span>
+                  <span>Prática: ${praticaOk ? "Feita" : "Não feita"}</span>
+                </span>
               </div>
 
-              ${renderPerfilFuncaoHTML(m)}
-              ${renderActionsHTML(m)}
+              <!-- DOCUMENTOS DA INSCRIÇÃO (HC + RG) COM PODER DE GESTOR -->
+              <div class="gestor-docs-panel">
+                <div class="gestor-docs-title">
+                  <span>🪪 Documentos de Inscrição (HC & RG)</span>
+                  <span class="tag ${temHC && temRG ? "green" : ""}">${temHC && temRG ? "2/2 Completos" : `${(temHC ? 1 : 0) + (temRG ? 1 : 0)}/2 Anexados`}</span>
+                </div>
+                <div class="docs-upload-grid" style="margin-top:0;">
+                  <div class="gestor-doc-slot ${temHC ? "ok" : ""}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <strong style="font-size:11.5px; color:var(--gold-soft);">1. Foto do HC</strong>
+                      <span class="tag ${temHC ? "green" : ""}">${temHC ? "Anexada" : "Pendente"}</span>
+                    </div>
+                    ${temHC ? `<img src="${m.fotoHC}" class="gestor-doc-thumb" alt="Foto HC de ${escaparHTML(m.nome)}" onclick="abrirDocMembro(${m.id}, 'hc')" />` : `<div style="font-size:11px; color:var(--muted);">Sem foto do HC cadastrada.</div>`}
+                    <div class="inline-row">
+                      ${temHC ? `<button type="button" class="btn blue sm" style="flex:1;" onclick="abrirDocMembro(${m.id}, 'hc')">👁️ Ver HC</button>` : ""}
+                      ${(adminLiberado || m.avalAtualizacao) ? `
+                        <label class="btn gold sm" style="flex:1; margin:0; cursor:pointer;">
+                          📷 ${temHC ? "Trocar HC" : "Colocar HC"}
+                          <input type="file" accept="image/*" style="display:none;" onchange="atualizarFotoMembroInput(event, ${m.id}, 'hc')" />
+                        </label>
+                      ` : ""}
+                      ${(adminLiberado && temHC) ? `<button type="button" class="btn sm" onclick="removerFotoMembro(${m.id}, 'hc')">🗑️</button>` : ""}
+                    </div>
+                  </div>
+
+                  <div class="gestor-doc-slot ${temRG ? "ok" : ""}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <strong style="font-size:11.5px; color:var(--gold-soft);">2. Foto do RG</strong>
+                      <span class="tag ${temRG ? "green" : ""}">${temRG ? "Anexada" : "Pendente"}</span>
+                    </div>
+                    ${temRG ? `<img src="${m.fotoRG}" class="gestor-doc-thumb" alt="Foto RG de ${escaparHTML(m.nome)}" onclick="abrirDocMembro(${m.id}, 'rg')" />` : `<div style="font-size:11px; color:var(--muted);">Sem foto do RG cadastrada.</div>`}
+                    <div class="inline-row">
+                      ${temRG ? `<button type="button" class="btn blue sm" style="flex:1;" onclick="abrirDocMembro(${m.id}, 'rg')">👁️ Ver RG</button>` : ""}
+                      ${(adminLiberado || m.avalAtualizacao) ? `
+                        <label class="btn gold sm" style="flex:1; margin:0; cursor:pointer;">
+                          📷 ${temRG ? "Trocar RG" : "Colocar RG"}
+                          <input type="file" accept="image/*" style="display:none;" onchange="atualizarFotoMembroInput(event, ${m.id}, 'rg')" />
+                        </label>
+                      ` : ""}
+                      ${(adminLiberado && temRG) ? `<button type="button" class="btn sm" onclick="removerFotoMembro(${m.id}, 'rg')">🗑️</button>` : ""}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FUNÇÃO DO MEMBRO DENTRO DO PERFIL -->
+              <div class="perfil-funcao-box">
+                <div>
+                  <span class="perfil-funcao-label">Função no Efetivo: </span>
+                  <span class="meta-banner meta-funcao ${isLeader ? "lider" : ""}">${escaparHTML(funcExibicao)}</span>
+                </div>
+                ${(adminLiberado && !ehAltoComando) ? `
+                  <select class="role-select-inline" aria-label="Alterar função de ${escaparHTML(m.nome)}" onchange="alterarFuncao(${m.id}, this.value)">
+                    ${opcoesFuncaoHTML(funcExibicao, pat)}
+                  </select>
+                ` : ""}
+              </div>
+
+              <div class="member-actions">
+                <button type="button" class="btn play-btn" onclick="openIdEdicaoModal(${m.id})" title="Inserir ID do comando para abrir edição">▶️ Editar com ID</button>
+
+                ${adminLiberado ? `
+                  <button type="button" class="btn sm ${teoricaOk ? "inst-toggle-ok" : "inst-toggle-no"}" onclick="alternarInstrucaoMembro(${m.id}, 'teorica')">
+                    ${teoricaOk ? "🟢 Teórica: Feita" : "🔴 Teórica: Não feita"}
+                  </button>
+                  <button type="button" class="btn sm ${praticaOk ? "inst-toggle-ok" : "inst-toggle-no"}" onclick="alternarInstrucaoMembro(${m.id}, 'pratica')">
+                    ${praticaOk ? "🟢 Prática: Feita" : "🔴 Prática: Não feita"}
+                  </button>
+                  <button type="button" class="btn ${m.avalAtualizacao ? "gold" : "blue"} sm" onclick="alternarAvalAtualizacao(${m.id})">
+                    ${m.avalAtualizacao ? "Aval Dado" : "Dar Aval"}
+                  </button>
+                  <button type="button" class="btn green sm" onclick="alterarPatente(${m.id}, 1)">+ Jaleco</button>
+                  <button type="button" class="btn sec sm" onclick="alterarPatente(${m.id}, -1)">- Jaleco</button>
+                  <button type="button" class="btn sm" onclick="removerMembro(${m.id})">Remover</button>
+                ` : ""}
+              </div>
+
+              ${editorAberto ? `
+                <div class="member-edit-box open">
+                  <div style="font-size:11.5px; font-weight:800; color:#86efac; margin-bottom:8px;">
+                    Edição liberada (ID #${m.id}) • Ao salvar, este painel fecha automaticamente
+                  </div>
+                  <div class="form-grid">
+                    <div>
+                      <label>Nome</label>
+                      <input type="text" id="edit-nome-${m.id}" value="${escaparHTML(m.nome)}" />
+                    </div>
+                    <div>
+                      <label>@ do Discord</label>
+                      <input type="text" id="edit-dc-${m.id}" value="${escaparHTML(at)}" />
+                    </div>
+                    <div>
+                      <label>Patente</label>
+                      <select id="edit-pat-${m.id}">
+                        ${PATENTES.map(p => `<option value="${p.sigla}" ${pat === p.sigla ? "selected" : ""}>${p.sigla} — ${p.nome}</option>`).join("")}
+                      </select>
+                    </div>
+                    ${ehAltoComando ? "" : `
+                      <div>
+                        <label>Turno</label>
+                        <select id="edit-turno-${m.id}">
+                          ${turnos.map(t => `<option value="${escaparHTML(t)}" ${m.turno === t ? "selected" : ""}>${escaparHTML(t)}</option>`).join("")}
+                        </select>
+                      </div>
+                      ${adminLiberado ? `
+                        <div>
+                          <label>Função (Somente Gestão)</label>
+                          <select id="edit-func-${m.id}">
+                            ${opcoesFuncaoHTML(funcExibicao, pat)}
+                          </select>
+                        </div>
+                      ` : ""}
+                    `}
+                  </div>
+                  <button type="button" class="btn green sm" style="width:100%; margin-top:9px;" onclick="salvarEdicaoMembro(${m.id})">Salvar e Fechar</button>
+                </div>
+              ` : ""}
             </div>
           </div>
         `;
       }).join("");
 
-      renderPaginacao(lista.length);
+      renderPaginacao(lista.length, totalPaginas);
     }
 
     initSelects();
+    renderInicioConteudo();
     carregarDadosMacroSalvos();
+    atualizarTudoMacros();
     syncAdminState();
-    processarContadoresFerias();
     setInterval(processarContadoresFerias, 1000);
     carregarEstadoNuvem();
   </script>
