@@ -1613,6 +1613,15 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
+    /* GERENCIAMENTO DE ACESSOS — adição isolada */
+    .access-launch { position:fixed; right:16px; bottom:18px; z-index:180; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+    .access-card { width:min(680px, calc(100vw - 28px)); max-height:88vh; overflow:auto; }
+    .access-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .access-list { display:grid; gap:8px; margin-top:14px; }
+    .access-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,.03); }
+    .access-row small { display:block; color:var(--muted); margin-top:3px; }
+    @media(max-width:560px){ .access-grid{grid-template-columns:1fr;} .access-row{align-items:flex-start; flex-direction:column;} }
+
     @media (min-width: 768px) {
       .tipos-stack, .scope-cols, .form-grid, .docs-upload-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -1622,19 +1631,45 @@
 
   <div id="toast" class="toast">Copiado!</div>
 
-  <!-- MODAL DE PIN ÚNICO DE GESTÃO (HPgest012) -->
+  <!-- LOGIN EXCLUSIVO DE GESTOR -->
   <div id="crownModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="crownModalTitle">
     <div class="modal-card">
-      <h4 id="crownModalTitle"><span>👑</span> PIN de Gestão</h4>
-      <p>Informe o PIN único de login para liberar aprovação de ingresso, conferência/anexo de HC e RG, edição da tela Início, férias, desligamento, planilha e macros.</p>
+      <h4 id="crownModalTitle"><span>👑</span> Acesso do Gestor</h4>
+      <p>Entre com o e-mail e a senha da conta autorizada pela administração do Hospital de Mesa.</p>
       <form onsubmit="handleCrownPasswordSubmit(event)">
-        <input type="password" id="crownPasswordInput" placeholder="Digite o PIN de login" autocomplete="current-password" required />
-        <div id="crownModalErr" class="modal-err"></div>
+        <label for="crownEmailInput">E-mail do gestor</label>
+        <input type="email" id="crownEmailInput" placeholder="gestor@exemplo.com" autocomplete="username" required />
+        <label for="crownPasswordInput" style="margin-top:10px;">Senha</label>
+        <input type="password" id="crownPasswordInput" placeholder="Sua senha" autocomplete="current-password" required />
+        <div id="crownModalErr" class="modal-err" role="alert"></div>
         <div class="modal-btns">
           <button type="button" class="btn sec" style="flex:1;" onclick="closeCrownModal()">Cancelar</button>
-          <button type="submit" class="btn gold" style="flex:1;">Entrar</button>
+          <button type="submit" id="crownLoginSubmit" class="btn gold" style="flex:1;">Entrar como gestor</button>
         </div>
       </form>
+      <p style="font-size:11px;margin-top:12px;color:var(--muted);">Acesso restrito a contas previamente autorizadas.</p>
+    </div>
+  </div>
+
+  <!-- GERENCIAMENTO DE ACESSOS: somente Gestor Principal -->
+  <button type="button" id="accessLaunch" class="btn gold access-launch" style="display:none" onclick="abrirGerenciarAcessos()">👥 Gerenciar acessos</button>
+  <div id="accessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+    <div class="modal-card access-card">
+      <h4 id="accessTitle">👥 Gerenciar acessos</h4>
+      <p>Crie contas individuais para cada pessoa que vai administrar o Hospital de Mesa. Cada gestor terá seu próprio e-mail e senha.</p>
+      <form id="createManagerForm" onsubmit="criarContaGestor(event)">
+        <div class="access-grid">
+          <div><label for="newManagerName">Nome do gestor</label><input id="newManagerName" required maxlength="80" placeholder="Nome da pessoa"></div>
+          <div><label for="newManagerEmail">E-mail</label><input id="newManagerEmail" type="email" required placeholder="pessoa@email.com" autocomplete="off"></div>
+          <div><label for="newManagerPassword">Senha inicial</label><input id="newManagerPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></div>
+          <div><label for="newManagerRole">Nível de acesso</label><select id="newManagerRole"><option>Gestor Auxiliar</option><option>Gestor Administrativo</option></select></div>
+        </div>
+        <div id="accessError" class="modal-err" role="alert"></div>
+        <div class="modal-btns"><button type="button" class="btn sec" onclick="fecharGerenciarAcessos()">Fechar</button><button id="createManagerBtn" type="submit" class="btn gold">Criar acesso</button></div>
+      </form>
+      <hr style="border-color:var(--border);margin:18px 0">
+      <h4 style="font-size:15px">Contas cadastradas</h4>
+      <div id="managerList" class="access-list"><small>Carregando...</small></div>
     </div>
   </div>
 
@@ -2629,15 +2664,14 @@
     /* CONFIGURAÇÃO SUPABASE (APENAS DADOS PÚBLICOS DE CLIENTE)              */
     /* ===================================================================== */
     const SUPABASE_CONFIG = {
-      url: "https://wzpjhbltjlhqmhpekmum.supabase.co",
-      publishableKey: "sb_publishable_jrVZ2y_Y3REattfOEKNyhA_xBNIdkep",
-      jwksUrl: "https://wzpjhbltjlhqmhpekmum.supabase.co/auth/v1/.well-known/jwks.json",
+      url: "https://mbpfdiliumhyxlftwlmr.supabase.co",
+      publishableKey: "sb_publishable_Su_-3qLkayQX7NfFvPcZQg_Y67y7Iy5",
+      jwksUrl: "https://mbpfdiliumhyxlftwlmr.supabase.co/auth/v1/.well-known/jwks.json",
       table: "hp_hub_state",
-      rowId: "hospital_de_mesa_main"
+      rowId: "hospital_de_mesa_main",
+      gestoresTable: "hp_gestores",
+      gestoresFunction: "gerenciar-gestores"
     };
-
-    /* PIN ÚNICO DE LOGIN DE GESTÃO */
-    const LOGIN_PIN_UNICO = "HPgest012";
     const POR_PAGINA = 15;
     const FUNCAO_PADRAO = "Médico";
     const FUNCAO_ALTO_COMANDO = "Alto Comando";
@@ -3043,6 +3077,7 @@
     let expandidos = new Set();
     let editoresAbertos = new Set();
     let adminLiberado = false;
+    let sessaoGestor = null;
     let paginaAtual = 1;
     let filtroAberto = false;
     let _syncCloudTimer = null;
@@ -4127,11 +4162,13 @@
 
     function syncAdminState() {
       document.body.classList.toggle("admin-unlocked", adminLiberado);
+      const accessLaunch = document.getElementById("accessLaunch");
+      if (accessLaunch) accessLaunch.style.display = adminLiberado && sessaoGestor?.perfil?.perfil === "Gestor Principal" ? "inline-flex" : "none";
       const btn = document.getElementById("crownActionBtn");
       if (btn) {
         btn.classList.toggle("unlocked", adminLiberado);
         btn.innerHTML = adminLiberado ? "👑 Sair" : "👑";
-        btn.title = adminLiberado ? "Bloquear modo de gestão" : "Abrir PIN de gestão";
+        btn.title = adminLiberado ? "Encerrar sessão do gestor" : "Entrar como gestor";
       }
       renderSolicitacoes();
       renderSolicitacoesFerias();
@@ -4143,18 +4180,68 @@
       renderMembros();
     }
 
+    async function chamarGestoresFunction(payload) {
+      if (!sessaoGestor?.accessToken) throw new Error("Sua sessão expirou. Entre novamente.");
+      const resp = await fetch(`${SUPABASE_CONFIG.url}/functions/v1/${SUPABASE_CONFIG.gestoresFunction}`, {
+        method: "POST",
+        headers: { "Content-Type":"application/json", "apikey":SUPABASE_CONFIG.publishableKey, "Authorization":`Bearer ${sessaoGestor.accessToken}` },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || data.message || "Não foi possível concluir a operação.");
+      return data;
+    }
+
+    async function abrirGerenciarAcessos() {
+      if (!adminLiberado || sessaoGestor?.perfil?.perfil !== "Gestor Principal") return showToast("Apenas o Gestor Principal pode gerenciar acessos.");
+      document.getElementById("accessError").textContent = "";
+      document.getElementById("accessModal").classList.add("open");
+      await carregarListaGestores();
+    }
+
+    function fecharGerenciarAcessos() { document.getElementById("accessModal").classList.remove("open"); }
+
+    async function carregarListaGestores() {
+      const list = document.getElementById("managerList");
+      list.innerHTML = "<small>Carregando contas...</small>";
+      try {
+        const data = await chamarGestoresFunction({ action:"list" });
+        const rows = data.gestores || [];
+        list.innerHTML = rows.length ? rows.map(g => `<div class="access-row"><div><strong>${escaparHTML(g.nome)}</strong><small>${escaparHTML(g.email || "E-mail não disponível")} • ${escaparHTML(g.perfil)} • ${g.ativo ? "Ativo" : "Bloqueado"}</small></div>${g.perfil === "Gestor Principal" ? "<span class='tag gold'>Principal</span>" : `<button type="button" class="btn ${g.ativo ? "sec" : "green"} sm" onclick="alternarAcessoGestor('${g.user_id}',${!g.ativo})">${g.ativo ? "Bloquear" : "Reativar"}</button>`}</div>`).join("") : "<small>Nenhum gestor cadastrado.</small>";
+      } catch (err) { list.innerHTML = `<small>${escaparHTML(err.message)}</small>`; }
+    }
+
+    async function criarContaGestor(e) {
+      e.preventDefault();
+      const btn = document.getElementById("createManagerBtn");
+      const err = document.getElementById("accessError");
+      err.textContent = ""; btn.disabled = true; btn.textContent = "Criando...";
+      try {
+        const payload = { action:"create", nome:document.getElementById("newManagerName").value.trim(), email:document.getElementById("newManagerEmail").value.trim(), password:document.getElementById("newManagerPassword").value, perfil:document.getElementById("newManagerRole").value };
+        await chamarGestoresFunction(payload);
+        document.getElementById("createManagerForm").reset();
+        showToast("Conta de gestor criada com sucesso.");
+        await carregarListaGestores();
+      } catch (ex) { err.textContent = ex.message || "Falha ao criar a conta."; }
+      finally { btn.disabled = false; btn.textContent = "Criar acesso"; }
+    }
+
+    async function alternarAcessoGestor(userId, ativo) {
+      if (!confirm(ativo ? "Reativar o acesso deste gestor?" : "Bloquear o acesso deste gestor?")) return;
+      try { await chamarGestoresFunction({ action:"set_active", user_id:userId, ativo }); showToast(ativo ? "Acesso reativado." : "Acesso bloqueado."); await carregarListaGestores(); }
+      catch (err) { showToast(err.message || "Não foi possível alterar o acesso."); }
+    }
+
     function onCrownClick() {
       if (adminLiberado) {
-        adminLiberado = false;
-        document.querySelectorAll(".inicio-editor-panel.open").forEach(el => el.classList.remove("open"));
-        syncAdminState();
-        showToast("Modo consulta ativado!");
+        encerrarSessaoGestor();
         return;
       }
       document.getElementById("crownModalErr").textContent = "";
+      document.getElementById("crownEmailInput").value = "";
       document.getElementById("crownPasswordInput").value = "";
       document.getElementById("crownModal").classList.add("open");
-      setTimeout(() => document.getElementById("crownPasswordInput").focus(), 40);
+      setTimeout(() => document.getElementById("crownEmailInput").focus(), 40);
     }
 
     function closeCrownModal() {
@@ -4162,17 +4249,77 @@
       document.getElementById("crownModalErr").textContent = "";
     }
 
-    function handleCrownPasswordSubmit(e) {
+    async function handleCrownPasswordSubmit(e) {
       e.preventDefault();
-      const digitada = document.getElementById("crownPasswordInput").value;
-      if (digitada === LOGIN_PIN_UNICO) {
+      const email = document.getElementById("crownEmailInput").value.trim();
+      const password = document.getElementById("crownPasswordInput").value;
+      const errEl = document.getElementById("crownModalErr");
+      const submitBtn = document.getElementById("crownLoginSubmit");
+      errEl.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Verificando...";
+
+      try {
+        const authResp = await fetch(`${SUPABASE_CONFIG.url}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_CONFIG.publishableKey
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const authData = await authResp.json().catch(() => ({}));
+        if (!authResp.ok || !authData.access_token || !authData.user?.id) {
+          throw new Error(authData.msg || authData.message || authData.error_description || "E-mail ou senha incorretos.");
+        }
+
+        const gestorUrl = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.gestoresTable}?user_id=eq.${encodeURIComponent(authData.user.id)}&ativo=eq.true&select=user_id,nome,perfil`;
+        const gestorResp = await fetch(gestorUrl, {
+          headers: {
+            "apikey": SUPABASE_CONFIG.publishableKey,
+            "Authorization": `Bearer ${authData.access_token}`
+          }
+        });
+        const gestores = await gestorResp.json().catch(() => ([]));
+        if (!gestorResp.ok) {
+          throw new Error("Não foi possível validar a autorização do gestor. Confira a instalação do SQL.");
+        }
+        if (!Array.isArray(gestores) || !gestores.length) {
+          await fetch(`${SUPABASE_CONFIG.url}/auth/v1/logout`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_CONFIG.publishableKey, "Authorization": `Bearer ${authData.access_token}` }
+          }).catch(() => {});
+          throw new Error("Esta conta ainda não foi autorizada como gestora.");
+        }
+
+        sessaoGestor = { accessToken: authData.access_token, user: authData.user, perfil: gestores[0] };
         adminLiberado = true;
         closeCrownModal();
         syncAdminState();
-        showToast("Login PIN liberado!");
-      } else {
-        document.getElementById("crownModalErr").textContent = "PIN incorreto.";
+        showToast(`Bem-vindo(a), ${gestores[0].nome || "gestor(a)"}!`);
+      } catch (err) {
+        errEl.textContent = err.message || "Não foi possível entrar. Tente novamente.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Entrar como gestor";
       }
+    }
+
+    async function encerrarSessaoGestor() {
+      const token = sessaoGestor?.accessToken;
+      adminLiberado = false;
+      sessaoGestor = null;
+      document.querySelectorAll(".inicio-editor-panel.open").forEach(el => el.classList.remove("open"));
+      syncAdminState();
+      if (token) {
+        try {
+          await fetch(`${SUPABASE_CONFIG.url}/auth/v1/logout`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_CONFIG.publishableKey, "Authorization": `Bearer ${token}` }
+          });
+        } catch (_) {}
+      }
+      showToast("Sessão do gestor encerrada.");
     }
 
     /* ABRIR EDIÇÃO INSERINDO O ID (4 ALGARISMOS) DADO PELO COMANDO */
