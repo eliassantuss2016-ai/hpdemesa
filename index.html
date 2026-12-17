@@ -1614,7 +1614,7 @@
     }
 
     /* GERENCIAMENTO DE ACESSOS — adição isolada */
-    .access-launch { position:fixed; right:16px; bottom:18px; z-index:180; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+    .access-launch { white-space:nowrap; padding:6px 9px; font-size:11px; line-height:1; }
     .access-card { width:min(680px, calc(100vw - 28px)); max-height:88vh; overflow:auto; }
     .access-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .access-list { display:grid; gap:8px; margin-top:14px; }
@@ -1652,7 +1652,6 @@
   </div>
 
   <!-- GERENCIAMENTO DE ACESSOS: somente Gestor Principal -->
-  <button type="button" id="accessLaunch" class="btn gold access-launch" style="display:none" onclick="abrirGerenciarAcessos()">👥 Gerenciar acessos</button>
   <div id="accessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
     <div class="modal-card access-card">
       <h4 id="accessTitle">👥 Gerenciar acessos</h4>
@@ -1749,6 +1748,7 @@
     <div class="top-right-chips">
       <div class="count-chip">Efetivo: <span id="topTotal">0</span></div>
       <button type="button" id="crownActionBtn" class="crown-btn" onclick="onCrownClick()" title="Login de gestão por PIN" aria-label="Login de gestão por PIN">👑</button>
+      <button type="button" id="accessLaunch" class="btn gold sm access-launch" style="display:none" onclick="abrirGerenciarAcessos()">👥 Gestores</button>
     </div>
   </header>
 
@@ -2670,7 +2670,8 @@
       table: "hp_hub_state",
       rowId: "hospital_de_mesa_main",
       gestoresTable: "hp_gestores",
-      gestoresFunction: "gerenciar-gestores"
+      gestoresFunction: "gerenciar-gestores",
+      hubFunction: "gerenciar-hub"
     };
     const POR_PAGINA = 15;
     const FUNCAO_PADRAO = "Médico";
@@ -3097,48 +3098,56 @@
       };
     }
 
+    async function chamarHubFunction(payload) {
+      if (!sessaoGestor?.accessToken) {
+        throw new Error("Entre como gestor para sincronizar os dados.");
+      }
+      const resp = await fetch(`${SUPABASE_CONFIG.url}/functions/v1/${SUPABASE_CONFIG.hubFunction}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_CONFIG.publishableKey,
+          "Authorization": `Bearer ${sessaoGestor.accessToken}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || data.message || "Falha na sincronização com o Supabase.");
+      return data;
+    }
+
     async function salvarEstadoNuvemImediato() {
-      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) return;
+      if (!sessaoGestor?.accessToken || !adminLiberado) return;
       try {
-        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?on_conflict=id`;
-        await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_CONFIG.publishableKey,
-            "Authorization": `Bearer ${SUPABASE_CONFIG.publishableKey}`,
-            "Prefer": "resolution=merge-duplicates,return=minimal"
-          },
-          body: JSON.stringify([{
-            id: SUPABASE_CONFIG.rowId,
-            payload: getSnapshotEstado(),
-            updated_at: new Date().toISOString()
-          }])
-        });
-      } catch (_) {
-        // Fallback silencioso para localStorage em caso de rede indisponível
+        await chamarHubFunction({ action: "save", payload: getSnapshotEstado() });
+        window._hpCloudSaveErrorShown = false;
+      } catch (err) {
+        console.error("Erro ao salvar no Supabase:", err);
+        if (!window._hpCloudSaveErrorShown) {
+          showToast(err.message || "Não foi possível salvar no banco de dados.");
+          window._hpCloudSaveErrorShown = true;
+        }
       }
     }
 
     function agendarSincronizacaoNuvem() {
       clearTimeout(_syncCloudTimer);
-      _syncCloudTimer = setTimeout(salvarEstadoNuvemImediato, 350);
+      _syncCloudTimer = setTimeout(salvarEstadoNuvemImediato, 500);
     }
 
     async function carregarEstadoNuvem() {
-      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) return;
+      if (!sessaoGestor?.accessToken || !adminLiberado) return;
       try {
-        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.${encodeURIComponent(SUPABASE_CONFIG.rowId)}&select=payload`;
-        const resp = await fetch(endpoint, {
-          headers: {
-            "apikey": SUPABASE_CONFIG.publishableKey,
-            "Authorization": `Bearer ${SUPABASE_CONFIG.publishableKey}`
-          }
-        });
-        if (!resp.ok) return;
-        const rows = await resp.json();
-        const remote = rows && rows[0] && rows[0].payload;
-        if (!remote || typeof remote !== "object") return;
+        const data = await chamarHubFunction({ action: "load" });
+        const remote = data?.payload;
+        if (!remote) {
+          await chamarHubFunction({ action: "save", payload: getSnapshotEstado() });
+          showToast("Primeiro conjunto de dados salvo no Supabase.");
+          return;
+        }
+        if (typeof remote !== "object" || Array.isArray(remote)) {
+          throw new Error("Os dados recebidos do Supabase estão em formato inválido.");
+        }
 
         if (Array.isArray(remote.membros) && remote.membros.length) {
           membros = aplicarComandoAtualizado(normalizarListaMembros(remote.membros));
@@ -3179,9 +3188,7 @@
         if (Array.isArray(remote.funcoes) && remote.funcoes.length) {
           funcoes = remote.funcoes.map(f => normalizarFuncao(f));
           FUNCOES_PADRAO.forEach(fp => {
-            if (!funcoes.includes(fp)) {
-              funcoes.push(fp);
-            }
+            if (!funcoes.includes(fp)) funcoes.push(fp);
           });
           localStorage.setItem("hp_funcoes_v1", JSON.stringify(funcoes));
         }
@@ -3191,8 +3198,10 @@
         refreshFuncoesSelects();
         atualizarTudoMacros();
         syncAdminState();
-      } catch (_) {
-        // Mantém dados locais sem interromper o uso
+        showToast("Dados sincronizados com o Supabase.");
+      } catch (err) {
+        console.error("Erro ao carregar dados do Supabase:", err);
+        showToast(err.message || "Não foi possível carregar os dados da nuvem.");
       }
     }
 
@@ -4295,6 +4304,7 @@
         sessaoGestor = { accessToken: authData.access_token, user: authData.user, perfil: gestores[0] };
         adminLiberado = true;
         closeCrownModal();
+        await carregarEstadoNuvem();
         syncAdminState();
         showToast(`Bem-vindo(a), ${gestores[0].nome || "gestor(a)"}!`);
       } catch (err) {
@@ -5938,7 +5948,8 @@
     atualizarTudoMacros();
     syncAdminState();
     setInterval(processarContadoresFerias, 1000);
-    carregarEstadoNuvem();
+    // A nuvem só é acessada depois do login de um gestor autorizado.
+    // O carregamento ocorre em handleCrownPasswordSubmit().
   </script>
 </body>
 </html>
