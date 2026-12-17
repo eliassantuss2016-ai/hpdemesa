@@ -2671,7 +2671,8 @@
       rowId: "hospital_de_mesa_main",
       gestoresTable: "hp_gestores",
       gestoresFunction: "gerenciar-gestores",
-      hubFunction: "smart-worker"
+      hubFunction: "smart-worker",
+      publicMembersFunction: "consultar-efetivo"
     };
     const POR_PAGINA = 15;
     const FUNCAO_PADRAO = "Médico";
@@ -3113,6 +3114,34 @@
     function agendarSincronizacaoNuvem() {
       clearTimeout(_syncCloudTimer);
       _syncCloudTimer = setTimeout(salvarEstadoNuvemImediato, 500);
+    }
+
+    // Consulta pública: busca SOMENTE o efetivo, sem exigir login de gestor.
+    // A função no servidor é somente leitura e não expõe os demais dados do sistema.
+    async function carregarEfetivoPublico() {
+      try {
+        const resp = await fetch(`${SUPABASE_CONFIG.url}/functions/v1/${SUPABASE_CONFIG.publicMembersFunction}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_CONFIG.publishableKey
+          },
+          body: JSON.stringify({})
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.error || data.message || "Não foi possível consultar o efetivo.");
+        }
+        if (!Array.isArray(data.membros)) {
+          throw new Error("A consulta pública retornou um efetivo inválido.");
+        }
+        membros = aplicarComandoAtualizado(normalizarListaMembros(data.membros));
+        localStorage.setItem("hp_membros_unificado_v1", JSON.stringify(membros));
+        renderMembros();
+      } catch (err) {
+        console.warn("Não foi possível atualizar o efetivo público:", err);
+        // Mantém a última lista disponível no navegador caso a consulta falhe.
+      }
     }
 
     async function carregarEstadoNuvem() {
@@ -5783,9 +5812,7 @@
             <div class="member-details-panel">
               <div class="member-line-2">
                 <span class="id-chip admin-only">ID #${m.id}</span>
-                <button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at.replace(/'/g, "\\'")}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">
-                  ${DISCORD_ICON_SVG}
-                </button>
+                ${(m.discord && m.discord !== "@sem_dc") ? `<button type="button" class="discord-copy-btn" onclick="copiarDiscord('${at.replace(/'/g, "\\'")}')" title="Copiar @ do Discord" aria-label="Copiar @ do Discord">${DISCORD_ICON_SVG}</button>` : ""}
                 ${ehAltoComando ? "" : `<span class="meta-banner meta-turno">${escaparHTML(m.turno)}</span>`}
 
                 <!-- INDICADORES DE INSTRUÇÃO TEÓRICA E PRÁTICA -->
@@ -5926,12 +5953,14 @@
 
     initSelects();
     renderInicioConteudo();
+    renderMembros();
     carregarDadosMacroSalvos();
     atualizarTudoMacros();
     syncAdminState();
     setInterval(processarContadoresFerias, 1000);
-    // A nuvem só é acessada depois do login de um gestor autorizado.
-    // O carregamento ocorre em handleCrownPasswordSubmit().
+    // Visitantes consultam somente o efetivo; alterações administrativas
+    // continuam exigindo login de gestor pela função smart-worker.
+    carregarEfetivoPublico();
   </script>
 </body>
 </html>
